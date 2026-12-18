@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Satisfaction Index</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#009FE3;
+  --accent:#39B54A;
+  --danger:#EF4444;
+  --bg:#F4F8FB;
+  --card:#FFFFFF;
+  --text:#172033;
+  --muted:#64748B;
+  --border:#E2E8F0;
+  --soft:#F1F7FC;
+  --dark:#0F172A;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  --shadow-md:0 12px 30px rgba(15,23,42,.10);
+  --shadow-lg:0 24px 60px rgba(15,23,42,.16);
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scroll-behavior:smooth}
+body{margin:0;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:
+  radial-gradient(900px 440px at 100% -10%, rgba(0,159,227,.12), transparent),
+  radial-gradient(760px 380px at -10% 0%, rgba(57,181,74,.10), transparent),
+  linear-gradient(180deg,#F7FBFF 0%,#F4F8FB 48%,#F8FAFC 100%);
+  color:var(--text);line-height:1.5;letter-spacing:-.01em}
+a{text-decoration:none;color:inherit}
+h1,h2,h3{letter-spacing:-.025em;color:var(--text)}
+.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.mt{margin-top:14px}.right{text-align:right}
+.container{max-width:1040px;margin:0 auto;padding:28px 18px 42px}
+.card,.app-card{background:rgba(255,255,255,.92);border:1px solid rgba(226,232,240,.9);border-radius:var(--radius);padding:22px;margin-bottom:16px;box-shadow:var(--shadow-sm);transition:box-shadow .18s ease,transform .18s ease;backdrop-filter:blur(8px)}
+.card:hover{box-shadow:0 8px 24px rgba(15,23,42,.07)}
+.boot-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.boot-card{width:min(620px,100%);padding:28px;border-radius:24px;background:white;border:1px solid var(--border);box-shadow:var(--shadow-lg)}
+.spinner{width:36px;height:36px;border:4px solid #E2E8F0;border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.skeleton{position:relative;overflow:hidden;background:#E8EEF5;border-radius:14px;min-height:18px}.skeleton::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:shine 1.2s infinite}@keyframes shine{100%{transform:translateX(100%)}}
+.skeleton-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.skeleton-line{height:44px}.skeleton-title{height:28px;width:60%}.skeleton-small{height:14px;width:46%;margin-top:10px}
+.alert{padding:14px 16px;border-radius:14px;margin:12px 0;background:#EFF6FF;color:#1D4ED8;font-size:14.5px;line-height:1.5;border:1px solid #DBEAFE}.alert.danger{background:#FEF2F2;color:#991B1B;border-color:#FECACA}.alert.warning{background:#FFFBEB;color:#92400E;border-color:#FDE68A}.alert.success{background:#F0FDF4;color:#166534;border-color:#BBF7D0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:12.5px;background:#EAF6FF;color:#0369A1;font-weight:800;letter-spacing:.01em;border:1px solid rgba(0,159,227,.14)}
+.success{background:#DCFCE7!important;color:#166534!important;border-color:#BBF7D0!important}.warning{background:#FEF3C7!important;color:#92400E!important;border-color:#FDE68A!important}.danger{background:#FEE2E2!important;color:#991B1B!important;border-color:#FECACA!important}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;background:linear-gradient(135deg,var(--primary),#0284C7);color:white;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease;box-shadow:0 10px 22px rgba(0,159,227,.22);font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{filter:brightness(.97);transform:translateY(-1px);box-shadow:0 14px 26px rgba(0,159,227,.24)}.btn:active{transform:translateY(0)}.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}.btn-secondary{background:#64748B}.btn-success{background:linear-gradient(135deg,var(--accent),#16A34A);box-shadow:0 10px 22px rgba(34,197,94,.20)}.btn-danger{background:var(--danger)}.btn-light{background:#EEF6FF;color:#075985;box-shadow:none;border:1px solid #D8ECFF}
+.input,select,textarea{width:100%;padding:13px 15px;border:1.5px solid var(--border);border-radius:14px;font-size:15px;background:white;font-family:inherit;color:var(--text);transition:border-color .15s ease,box-shadow .15s ease}.input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(0,159,227,.12)}textarea{min-height:120px;resize:vertical}.form-group{margin:14px 0}.form-group label{display:block;margin-bottom:7px;font-weight:800;font-size:13.5px;color:#334155}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:26px 26px 22px;margin-bottom:18px;color:white;background:linear-gradient(135deg,#0B4A75 0%,var(--primary) 54%,var(--accent) 130%);box-shadow:var(--shadow-lg)}.hero::after{content:'';position:absolute;right:-80px;top:-90px;width:260px;height:260px;background:rgba(255,255,255,.14);border-radius:50%}.hero-inner{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.brand{display:flex;align-items:center;gap:16px}.brand img{max-height:64px;max-width:170px;object-fit:contain;border-radius:14px;background:white;padding:6px}.logo-fallback{width:62px;height:62px;border-radius:18px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.26);display:flex;align-items:center;justify-content:center;font-weight:900;color:white}.brand-title h1{font-size:30px;margin:0;font-weight:900;color:white}.brand-title p{margin:6px 0 0;color:rgba(255,255,255,.88);font-size:14.5px}.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.hero .badge{background:rgba(255,255,255,.16);color:white;border-color:rgba(255,255,255,.24)}.admin-link{font-size:14px;padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.16);color:white;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.22);transition:transform .15s ease,background .15s ease}.admin-link:hover{transform:translateY(-1px);background:rgba(255,255,255,.24)}
+.info-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-bottom:16px}.mini-card{background:white;border:1px solid var(--border);border-radius:20px;padding:18px;box-shadow:var(--shadow-sm)}.mini-card h2{font-size:18px;margin:10px 0 4px}.mini-card p{margin:4px 0;color:var(--muted)}.period-card{background:linear-gradient(180deg,#FFFFFF,#F6FBFF)}.ketentuan-card summary{cursor:pointer;font-weight:900;list-style:none;font-size:18px}.ketentuan-card summary::-webkit-details-marker{display:none}.ketentuan-card p{margin-bottom:0}.respondent-card h2,.section-card h2{font-size:21px;margin:0}.respondent-head,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.step-pill{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;display:inline-flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 8px 18px rgba(0,159,227,.20)}
+.progress-card{position:sticky;top:10px;z-index:8;padding:14px 16px;border-color:#D5EBFF;box-shadow:0 12px 28px rgba(15,23,42,.10)}.progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}.progress-wrap{height:10px;background:#E6EEF7;border-radius:999px;overflow:hidden}.progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));width:0;transition:width .35s ease}.progress-count{color:var(--muted);font-size:12.5px;font-weight:700}.section-card{background:white;border:1px solid var(--border);border-radius:22px;padding:0;margin:14px 0;box-shadow:var(--shadow-sm);overflow:hidden}.section-card[open]{box-shadow:0 14px 32px rgba(15,23,42,.08)}.section-card summary{list-style:none;cursor:pointer;padding:18px 20px}.section-card summary::-webkit-details-marker{display:none}.section-summary{display:flex;align-items:center;justify-content:space-between;gap:16px}.section-title-wrap{display:flex;align-items:center;gap:12px}.section-title{font-size:18px;font-weight:900;margin:0}.section-desc{margin:4px 0 0;color:var(--muted);font-size:13.5px}.section-chevron{font-size:18px;color:var(--muted);transition:transform .15s ease}.section-card[open] .section-chevron{transform:rotate(180deg)}.section-body{padding:0 20px 20px}
+/* PATCH 12 — hover-expand section (khusus mouse asli, lihat bindSectionHoverExpand()) */
+@media (hover:hover) and (pointer:fine){.section-card summary:hover{background:#F7FBFF}}.question{padding:17px;border:1.5px solid #E6EEF7;border-radius:18px;margin:12px 0;background:#FBFDFF;transition:border-color .15s ease,box-shadow .15s ease}.question:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px rgba(0,159,227,.08)}.question-title{font-weight:800;margin-bottom:13px;font-size:14.5px;color:#243447}.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.scale button{border:1.5px solid var(--border);border-radius:16px;background:white;padding:12px 8px;cursor:pointer;font-size:12px;font-weight:800;color:#64748B;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease,background .12s ease}.scale button:hover{transform:translateY(-1px);box-shadow:var(--shadow-sm);border-color:#B8DDF7}.scale button span{display:block;font-size:24px;margin-bottom:5px}.scale button.active{border-color:var(--primary);background:#EFF9FF;box-shadow:0 0 0 3px rgba(0,159,227,.14);color:#0369A1;transform:translateY(-1px)}.submit-card{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px}.footer-note{margin:14px 0 0;color:var(--muted);font-size:12px;text-align:right}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(760px 420px at 50% -10%, rgba(0,159,227,.18), transparent), var(--bg)}.login-card{width:100%;max-width:440px;box-shadow:var(--shadow-lg);border-radius:26px;padding:28px}.login-card #brand{text-align:center}.login-card img{max-height:76px;margin-bottom:10px}.login-card h2{font-size:26px;margin:0}.login-card p{margin-top:6px}
+.admin-container{display:flex;min-height:100vh}.sidebar{width:272px;background:linear-gradient(180deg,#0B1224,#111C33 58%,#0B4A75);color:white;padding:22px 18px;position:sticky;top:0;height:100vh;box-shadow:18px 0 40px rgba(15,23,42,.12)}.sidebar h2{font-size:19px;font-weight:900;margin:4px 0 2px;color:white}.sidebar .muted{color:#CBD5E1}.nav{margin-top:18px}.nav button{display:flex;align-items:center;gap:9px;width:100%;padding:13px 14px;margin:5px 0;border:0;border-radius:14px;text-align:left;background:transparent;color:rgba(255,255,255,.82);cursor:pointer;font-size:14.5px;font-weight:700;transition:background .15s ease,color .15s ease,transform .15s ease}.nav button.active,.nav button:hover{background:rgba(255,255,255,.12);color:white;transform:translateX(2px)}.admin-main{flex:1;padding:26px;overflow:auto}.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.admin-header h1{font-size:28px;margin:0}.table-wrap{overflow:auto;border-radius:16px;border:1px solid var(--border);background:white}.table{width:100%;border-collapse:collapse;background:white;overflow:hidden}.table th,.table td{padding:13px 12px;border-bottom:1px solid var(--border);text-align:left;font-size:13.5px}.table th{background:#F8FAFC;font-weight:900;text-transform:uppercase;font-size:11.5px;letter-spacing:.05em;color:var(--muted)}.table tbody tr:hover{background:#F8FBFF}.kpi{position:relative;overflow:hidden;background:linear-gradient(180deg,#FFFFFF,#F8FCFF)}.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--accent))}.kpi h3{font-size:12.5px;color:var(--muted);margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;font-weight:900}.kpi strong{font-size:32px;font-weight:900}.list-item{padding:14px;border:1px solid var(--border);border-radius:14px;margin:8px 0;background:white;font-size:14.5px}.bar-row{display:grid;grid-template-columns:210px 1fr 60px;gap:10px;align-items:center;margin:10px 0}.bar-bg{height:12px;background:#E9EDF3;border-radius:999px;overflow:hidden}.bar-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:999px}.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:99}.modal{background:white;max-width:780px;width:100%;max-height:86vh;overflow:auto;border-radius:24px;padding:24px;box-shadow:var(--shadow-lg)}
+.setup-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.setup-tabs button{border:1px solid var(--border);background:white;border-radius:999px;padding:9px 13px;cursor:pointer;font-weight:800;color:#475569}.setup-tabs button.active{background:#EAF6FF;color:#0369A1;border-color:#BAE6FD}.empty-state{text-align:center;padding:38px 22px;color:var(--muted)}
+@media(max-width:840px){.container{padding:16px}.hero{padding:22px}.hero-inner,.submit-card,.admin-header{display:block}.hero-actions{justify-content:flex-start;margin-top:14px}.brand-title h1{font-size:23px}.info-grid,.grid,.grid-2{grid-template-columns:1fr}.scale{grid-template-columns:1fr}.admin-container{display:block}.sidebar{position:relative;width:100%;height:auto}.admin-main{padding:16px}.bar-row{grid-template-columns:1fr}.table th,.table td{white-space:nowrap}.progress-card{top:0;border-radius:16px}.skeleton-row{grid-template-columns:1fr}}
+
+/* === PATCH 2 — compact form, icon-only admin sidebar, monitoring unit progress === */
+body{font-size:14px}.container{max-width:980px;padding:20px 16px 34px}.card,.app-card{padding:18px;border-radius:18px}.hero{padding:20px 22px 18px;border-radius:24px;margin-bottom:14px}.brand-title h1{font-size:25px}.brand-title p{font-size:13.5px}.brand img{max-height:52px}.logo-fallback{width:52px;height:52px;border-radius:16px}.info-grid{gap:12px;margin-bottom:12px}.mini-card{padding:15px;border-radius:18px}.mini-card h2{font-size:16px}.respondent-card h2,.section-card h2{font-size:18px}.form-group{margin:10px 0}.form-group label{font-size:12.7px;margin-bottom:6px}.input,select,textarea{padding:10px 12px;border-radius:12px;font-size:13.6px}textarea{min-height:96px}.progress-card{padding:12px 14px;border-radius:16px}.section-card{border-radius:18px;margin:10px 0}.section-card summary{padding:14px 16px}.section-body{padding:0 16px 16px}.section-title{font-size:16px}.section-desc{font-size:12.5px}.step-pill{width:32px;height:32px;border-radius:11px;font-size:14px}.question{padding:13px;border-radius:15px;margin:9px 0}.question-title{font-size:13.5px;margin-bottom:10px}.scale{gap:7px}.scale button{padding:9px 7px;border-radius:13px;font-size:11.2px}.scale button span{font-size:20px;margin-bottom:3px}.submit-card{padding:16px 18px}.footer-note{font-size:12.5px}
+.admin-container{background:linear-gradient(135deg,#EEF8FF 0%,#F8FAFC 58%,#FFFFFF 100%)}.admin-main{padding:28px 32px}.admin-header{background:rgba(255,255,255,.62);border:1px solid rgba(226,232,240,.78);border-radius:24px;padding:20px 22px;box-shadow:0 18px 48px rgba(15,23,42,.08);backdrop-filter:blur(12px)}.admin-header h1{font-size:34px;margin:0}.admin-header p{margin:8px 0 0}.sidebar{width:88px;padding:18px 12px;background:linear-gradient(180deg,#0B1220 0%,#0F2741 56%,#075985 130%);transition:width .22s ease;padding-top:16px;overflow:visible}.sidebar-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}.sidebar-logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:900;box-shadow:0 14px 30px rgba(0,159,227,.24);flex:0 0 46px}.sidebar-title{min-width:0}.sidebar-toggle{width:46px;height:42px;border:0;border-radius:14px;background:rgba(255,255,255,.10);color:#E0F2FE;font-size:19px;cursor:pointer;margin-bottom:14px}.nav button{position:relative;display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;border-radius:16px;white-space:nowrap}.nav-icon{width:24px;text-align:center;font-size:19px;flex:0 0 24px}.nav-label{font-weight:800;opacity:1;transition:opacity .16s ease}.admin-container.sidebar-compact:not(.sidebar-peek) .sidebar-title,.admin-container.sidebar-compact:not(.sidebar-peek) .nav-label{display:none}.admin-container.sidebar-compact:not(.sidebar-peek) .nav button{justify-content:center;padding:0 11px}.admin-container.sidebar-peek .sidebar,.admin-container:not(.sidebar-compact) .sidebar,.sidebar:hover{width:258px}.sidebar:hover .sidebar-title,.sidebar:hover .nav-label,.admin-container.sidebar-peek .sidebar-title,.admin-container.sidebar-peek .nav-label,.admin-container:not(.sidebar-compact) .sidebar-title,.admin-container:not(.sidebar-compact) .nav-label{display:block}.table th,.table td{font-size:13px}.kpi strong{font-size:30px}.kpi h3{font-size:11.8px}
+.monitor-toolbar{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:12px;margin-bottom:14px}.unit-progress-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.unit-kpi{padding:16px;border-radius:18px;background:linear-gradient(180deg,#FFFFFF,#F8FBFF);border:1px solid var(--border)}.unit-kpi h3{font-size:11.5px;margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.unit-kpi strong{font-size:26px}.progress-mini{min-width:150px}.target-input{width:86px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-family:inherit;font-weight:800}.table-wrap.stable{max-height:520px;overflow:auto}.table thead th{position:sticky;top:0;z-index:2}.pill-soft{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:900;background:#F1F5F9;color:#334155;border:1px solid #E2E8F0}.btn-compact{padding:9px 11px;border-radius:11px;font-size:12.5px;box-shadow:none}.monitor-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}.monitor-section-title h2{margin:0;font-size:19px}
+@media(max-width:980px){.monitor-toolbar,.unit-progress-grid{grid-template-columns:1fr}.admin-main{padding:18px}.admin-header h1{font-size:28px}.sidebar{width:100%;height:auto;position:relative}.admin-container.sidebar-compact:not(.sidebar-peek) .sidebar-title,.admin-container.sidebar-compact:not(.sidebar-peek) .nav-label{display:block}.nav button{justify-content:flex-start}.admin-container.sidebar-compact:not(.sidebar-peek) .nav button{justify-content:flex-start}.sidebar-toggle{display:none}}
+
+/* === PATCH 4 — realtime master data and setup default buttons === */
+
+.diagnostic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.diagnostic-card{padding:14px;border-radius:16px;background:#F8FBFF;border:1px solid var(--border)}.diagnostic-card h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px}.diagnostic-card strong{font-size:24px}.diagnostic-list{max-height:280px;overflow:auto;border:1px solid var(--border);border-radius:14px;background:white}@media(max-width:980px){.diagnostic-grid{grid-template-columns:1fr 1fr}}@media(max-width:620px){.diagnostic-grid{grid-template-columns:1fr}}
+.action-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.form-notice{position:sticky;top:10px;z-index:25}.setup-panel .table td,.setup-panel .table th{font-size:12.5px}
+
+
+/* === PATCH 6 — monitoring sync and publication toggle === */
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.toggle-switch{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.toggle-switch input{display:none}
+.toggle-slider{width:58px;height:32px;border-radius:999px;background:#CBD5E1;position:relative;transition:.18s ease;box-shadow:inset 0 1px 3px rgba(15,23,42,.18)}
+.toggle-slider::after{content:'';position:absolute;width:26px;height:26px;border-radius:50%;background:white;left:3px;top:3px;transition:.18s ease;box-shadow:0 4px 10px rgba(15,23,42,.20)}
+.toggle-switch input:checked + .toggle-slider{background:linear-gradient(135deg,var(--primary),var(--accent))}
+.toggle-switch input:checked + .toggle-slider::after{transform:translateX(26px)}
+.pub-status-card{background:linear-gradient(180deg,#FFFFFF,#F8FCFF)}
+.diagnostic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.diagnostic-item{border:1px solid var(--border);border-radius:14px;padding:12px;background:#F8FAFC}
+.diagnostic-item strong{display:block;font-size:22px;margin-top:4px}
+@media(max-width:780px){.diagnostic-grid{grid-template-columns:1fr}}
+
+.live-badge{font-size:12px;font-weight:900;padding:6px 11px;border-radius:999px;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;white-space:nowrap}.live-badge[data-state="update"]{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}.live-badge[data-state="offline"]{background:#FEF2F2;color:#B91C1C;border-color:#FECACA}
+
+/* ============== UI MODERN (override tampilan admin) ============== */
+:root{
+  --surface:#FFFFFF;--surface-2:#F8FAFC;--surface-3:#F1F5F9;
+  --ink:#0F172A;--ink-2:#334155;--ink-3:#64748B;
+  --line:#E2E8F0;--line-2:#CBD5E1;
+  --brand:#009FE3;--brand-2:#007DB8;--accent:#39B54A;--accent-2:#2B8A3E;
+  --warn:#F59E0B;--danger:#EF4444;--ok:#10B981;--info:#3B82F6;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.04);
+  --shadow-md:0 4px 12px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.04);
+  --shadow-lg:0 12px 32px rgba(15,23,42,.08),0 2px 8px rgba(15,23,42,.04);
+  --radius-sm:10px;--radius-md:14px;--radius-lg:20px;
+}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);background:#F6F8FB;letter-spacing:-0.005em}
+.admin-container{background:linear-gradient(180deg,#F8FAFC 0%,#F1F5F9 100%);min-height:100vh}
+.admin-main{padding:24px 28px !important;background:transparent}
+.admin-header{background:rgba(255,255,255,.72) !important;backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(226,232,240,.6) !important;border-radius:var(--radius-lg) !important;padding:18px 22px !important;box-shadow:var(--shadow-sm) !important;margin-bottom:18px !important}
+.admin-header h1{font-size:24px !important;font-weight:800;letter-spacing:-0.02em;margin:0;color:var(--ink)}
+.admin-header p{font-size:13px;color:var(--ink-3);margin:4px 0 0}
+
+/* Sidebar modern */
+.sidebar{background:linear-gradient(180deg,#0B1220 0%,#0F2234 60%,#0B3E60 100%) !important;box-shadow:var(--shadow-lg) !important;padding:16px 10px !important}
+.sidebar-brand{padding:8px 4px 16px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-logo{background:linear-gradient(135deg,var(--brand),var(--accent)) !important;box-shadow:0 8px 24px rgba(0,159,227,.35),inset 0 1px 0 rgba(255,255,255,.2) !important;border-radius:12px !important}
+.sidebar h2{font-size:14.5px !important;font-weight:800;letter-spacing:-0.01em}
+.sidebar .muted{font-size:11.5px;color:rgba(255,255,255,.55) !important}
+.nav button{position:relative;height:44px !important;padding:0 12px !important;border-radius:12px !important;color:rgba(255,255,255,.72) !important;font-weight:600 !important;font-size:13.5px !important;margin:3px 0 !important;transition:all .18s ease}
+.nav button:hover{background:rgba(255,255,255,.08) !important;color:white !important;transform:none !important}
+.nav button.active{background:linear-gradient(135deg,rgba(0,159,227,.22),rgba(57,181,74,.18)) !important;color:white !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.nav button.active::before{content:'';position:absolute;left:-10px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--brand),var(--accent))}
+.nav-icon{font-size:17px !important}
+.nav-label{font-weight:600 !important}
+
+/* Card modern */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg) !important;padding:20px !important;box-shadow:var(--shadow-sm) !important;transition:box-shadow .18s ease}
+.card:hover{box-shadow:var(--shadow-md) !important}
+.card h2{font-size:17px !important;font-weight:800;letter-spacing:-0.015em;margin:0 0 6px;color:var(--ink)}
+.card h3{font-size:14.5px;font-weight:700;color:var(--ink-2);margin:0 0 6px}
+.card .muted{font-size:12.5px;color:var(--ink-3)}
+
+/* KPI card modern */
+.grid{gap:14px !important;margin:0 0 14px}
+.kpi{background:var(--surface) !important;border:1px solid var(--line) !important;border-radius:var(--radius-lg) !important;padding:18px 20px !important;overflow:hidden;position:relative}
+.kpi::before{height:3px !important;background:linear-gradient(90deg,var(--brand),var(--accent)) !important}
+.kpi h3{font-size:11px !important;font-weight:700 !important;color:var(--ink-3) !important;text-transform:uppercase;letter-spacing:0.08em !important;margin:0 0 10px !important}
+.kpi strong{font-size:30px !important;font-weight:800 !important;letter-spacing:-0.025em;color:var(--ink);line-height:1.1;display:block}
+.kpi p.muted{font-size:11.5px !important;margin-top:4px}
+
+/* Badge pill modern */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px !important;border-radius:999px !important;font-size:11px !important;font-weight:700 !important;letter-spacing:0.01em;background:var(--surface-3);color:var(--ink-2);border:1px solid var(--line)}
+.badge.success{background:#D1FAE5;color:#065F46;border-color:#A7F3D0}
+.badge.warning{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
+.badge.danger{background:#FEE2E2;color:#991B1B;border-color:#FECACA}
+
+/* Table modern */
+.table-wrap{border-radius:var(--radius-lg) !important;border:1px solid var(--line) !important;box-shadow:var(--shadow-sm)}
+.table{font-size:13px !important}
+.table th{background:var(--surface-2) !important;color:var(--ink-3) !important;font-size:10.5px !important;letter-spacing:0.07em;padding:10px 12px !important;font-weight:800 !important}
+.table td{padding:12px !important;color:var(--ink);font-size:13px}
+.table tbody tr{transition:background .12s}
+.table tbody tr:hover{background:var(--surface-2) !important}
+
+/* Button modern */
+.btn{background:linear-gradient(135deg,var(--brand),var(--brand-2)) !important;color:white !important;border:0 !important;border-radius:12px !important;padding:11px 18px !important;font-size:13.5px !important;font-weight:700 !important;letter-spacing:-0.005em;cursor:pointer;box-shadow:0 4px 12px rgba(0,159,227,.24),inset 0 1px 0 rgba(255,255,255,.18) !important;transition:all .18s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,159,227,.32),inset 0 1px 0 rgba(255,255,255,.2) !important}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none !important}
+.btn-light{background:var(--surface) !important;color:var(--ink-2) !important;border:1px solid var(--line) !important;box-shadow:var(--shadow-sm) !important}
+.btn-light:hover{background:var(--surface-2) !important;border-color:var(--line-2) !important;color:var(--ink) !important}
+.btn-compact{padding:7px 12px !important;font-size:12.5px !important;border-radius:10px !important}
+
+/* Input modern */
+.input{border:1px solid var(--line) !important;border-radius:11px !important;padding:10px 12px !important;font-size:13.5px !important;background:var(--surface);transition:all .15s;color:var(--ink);font-family:inherit}
+.input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,159,227,.12)}
+.form-group label{font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;display:block;letter-spacing:-0.005em}
+
+/* Alert modern */
+.alert{border-radius:12px !important;border:1px solid var(--line);background:var(--surface-2);padding:12px 14px !important;font-size:13px}
+.alert.success{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.alert.warning{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+.alert.danger{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+
+/* Setup tabs modern */
+.setup-tabs{display:flex;gap:6px;background:var(--surface);padding:6px;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow-sm);margin-bottom:16px;overflow:auto}
+.setup-tabs button{background:transparent !important;color:var(--ink-3) !important;border:0 !important;padding:9px 14px !important;border-radius:9px !important;font-size:13px !important;font-weight:700 !important;cursor:pointer;white-space:nowrap;transition:all .15s}
+.setup-tabs button:hover{color:var(--ink) !important;background:var(--surface-2) !important}
+.setup-tabs button.active{background:linear-gradient(135deg,var(--brand),var(--brand-2)) !important;color:white !important;box-shadow:0 4px 12px rgba(0,159,227,.26)}
+
+/* Unit KPI cards (monitoring) */
+.unit-kpi{background:var(--surface) !important;border:1px solid var(--line) !important;border-radius:var(--radius-lg) !important;padding:16px 18px !important;box-shadow:var(--shadow-sm)}
+.unit-kpi h3{font-size:10.5px !important;font-weight:800 !important;letter-spacing:0.07em !important;color:var(--ink-3) !important}
+.unit-kpi strong{font-size:24px !important;font-weight:800 !important;letter-spacing:-0.02em}
+
+/* Bar modern */
+.bar-bg{background:var(--surface-3) !important;height:10px !important;border-radius:999px !important}
+.bar-fill{background:linear-gradient(90deg,var(--brand),var(--accent)) !important;border-radius:999px !important;transition:width .4s ease}
+
+/* Pill soft */
+.pill-soft{background:var(--surface-2) !important;color:var(--ink-2) !important;border:1px solid var(--line) !important;font-weight:700 !important;font-size:11.5px !important}
+
+/* Live badge improved */
+.live-badge{padding:5px 11px !important;font-size:11.5px !important;font-weight:700 !important;letter-spacing:-0.005em}
+.live-badge::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;animation:livepulse 2s ease-in-out infinite}
+@keyframes livepulse{0%,100%{opacity:.45}50%{opacity:1}}
+.live-badge[data-state="offline"]::before{animation:none;opacity:.7}
+
+/* Scrollbar */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px;border:2px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-thumb:hover{background:var(--line-2);background-clip:content-box;border:2px solid transparent}
+
+/* Laporan page */
+.rep-hero{background:linear-gradient(135deg,#0B2F6B 0%,#0A4DA2 55%,#00A3E0 100%);color:white;border-radius:var(--radius-lg);padding:22px 24px;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+.rep-hero::before{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%)}
+.rep-hero h2{color:white;margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-0.02em;position:relative}
+.rep-hero p{color:rgba(255,255,255,.82);margin:0;font-size:13px;position:relative}
+.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:860px){.rep-grid{grid-template-columns:1fr}}
+.rep-dl-btn{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);cursor:pointer;transition:all .18s;text-align:left;width:100%;font-family:inherit}
+.rep-dl-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--brand)}
+.rep-dl-btn:disabled{opacity:.6;cursor:not-allowed}
+.rep-dl-icon{flex:0 0 52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:white}
+.rep-dl-icon.xlsx{background:linear-gradient(135deg,#2B8A3E,#39B54A)}
+.rep-dl-icon.pptx{background:linear-gradient(135deg,#D97706,#F59E0B)}
+.rep-dl-text{flex:1;min-width:0}
+.rep-dl-text strong{display:block;font-size:14.5px;font-weight:800;color:var(--ink);margin-bottom:2px;letter-spacing:-0.01em}
+.rep-dl-text span{font-size:12px;color:var(--ink-3);line-height:1.45}
+
+.rep-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+@media(max-width:860px){.rep-kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.rep-kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:14px 16px}
+.rep-kpi label{font-size:10.5px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.08em}
+.rep-kpi strong{display:block;font-size:22px;font-weight:800;letter-spacing:-0.025em;color:var(--ink);margin-top:6px;line-height:1.1}
+
+.rep-select-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.rep-select-row{grid-template-columns:1fr}}
+
+/* Spinner refined */
+.spinner{border:3px solid rgba(0,159,227,.15) !important;border-top-color:var(--brand) !important;width:22px;height:22px;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Micro: smooth entrance */
+#content>*{animation:fadein .28s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+</style>
+</head>
+<body>
+<script src="config.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script>
+var INITIAL_ROUTE = '';
+var INITIAL_FORM_DATA_B64 = '';
+</script>
+
+<div id="bootScreen" class="boot-screen">
+  <div class="boot-card">
+    <div style="display:flex;align-items:center;gap:14px"><div class="spinner"></div><div><strong>Menyiapkan aplikasi CSI...</strong><br><span class="muted">Mohon tunggu sebentar.</span></div></div>
+    <div class="skeleton-title skeleton mt"></div><div class="skeleton-small skeleton"></div>
+    <div class="skeleton-row"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div></div>
+    <div id="bootError"></div>
+  </div>
+</div>
+
+<!-- ===================== VIEW: PUBLIC FORM ===================== -->
+<div id="view-form" class="hidden">
+  <div class="container">
+    <div id="app" class="boot-card"><div style="display:flex;align-items:center;gap:14px"><div class="spinner"></div><div><strong>Memuat form...</strong><br><span class="muted">Mengambil data kuisioner dari database.</span></div></div><div class="skeleton-title skeleton mt"></div><div class="skeleton-row"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div></div></div>
+  </div>
+</div>
+
+<!-- ===================== VIEW: ADMIN LOGIN ===================== -->
+<div id="view-login" class="hidden">
+  <div class="login-wrap">
+    <div class="card login-card" id="loginCard">
+      <div id="brand" class="right"><h2>Admin Login</h2><p class="muted">CSI Survey Platform</p></div>
+      <div class="form-group"><label>Username</label><input id="username" class="input" autocomplete="username" placeholder="admin"></div>
+      <div class="form-group"><label>Password</label><input id="password" class="input" type="password" autocomplete="current-password" placeholder="Password"></div>
+      <label class="small"><input type="checkbox" onchange="togglePassword(this)"> Tampilkan Password</label>
+      <div class="mt"><button class="btn" id="loginBtn" onclick="submitLogin()">Login</button> <button class="btn btn-light" onclick="goForm()">Kembali</button></div>
+      <div id="msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== VIEW: ADMIN DASHBOARD ===================== -->
+<div id="view-admin" class="hidden">
+  <div class="admin-container admin-shell sidebar-compact" id="adminShell">
+    <aside class="sidebar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Tampilkan / sembunyikan menu">☰</button>
+      <div class="sidebar-brand">
+        <div class="sidebar-logo" id="sidebarLogo">CSI</div>
+        <div class="sidebar-title"><h2 id="adminBrand">Survey Admin</h2><p class="small muted" style="color:#CBD5E1" id="adminInfo">Memuat...</p></div>
+      </div>
+      <div class="nav">
+        <button class="active" data-page="dashboard" title="Dashboard" onclick="showPage('dashboard', this)"><span class="nav-icon">📊</span><span class="nav-label">Dashboard</span></button>
+        <button data-page="monitoring" title="Monitoring" onclick="showPage('monitoring', this)"><span class="nav-icon">🔍</span><span class="nav-label">Monitoring</span></button>
+        <button data-page="publication" title="Publikasi Kuisioner" onclick="showPage('publication', this)"><span class="nav-icon">🔗</span><span class="nav-label">Publikasi</span></button>
+        <button data-page="setup" title="Setup Data" onclick="showPage('setup', this)"><span class="nav-icon">⚙️</span><span class="nav-label">Setup Data</span></button>
+        <button data-page="roles" title="Role & Akses" onclick="showPage('roles', this)"><span class="nav-icon">🛡️</span><span class="nav-label">Role & Akses</span></button>
+        <button data-page="password" title="Ganti Password" onclick="showPage('password', this)"><span class="nav-icon">🔒</span><span class="nav-label">Password</span></button>
+        <button data-page="laporan" title="Laporan" onclick="showPage('laporan', this)"><span class="nav-icon">📄</span><span class="nav-label">Laporan</span></button>
+        <button title="Logout" onclick="logout()"><span class="nav-icon">🚪</span><span class="nav-label">Logout</span></button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <div class="admin-header">
+        <div><h1 id="pageTitle">Dashboard</h1><p class="muted" id="pageSubtitle">Ringkasan hasil survey</p></div>
+        <div style="display:flex;align-items:center;gap:10px"><span id="liveBadge" class="live-badge" data-state="live" title="Data admin diperbarui otomatis tiap 20 detik">● Live</span><button class="btn btn-light" onclick="goForm()">Buka Form</button></div>
+      </div>
+      <div id="content" class="card">Memuat...</div>
+    </main>
+  </div>
+  <div id="modalRoot"></div>
+</div>
+
+<script>
+/* =================================================================
+ * SHARED HELPERS
+ * ================================================================= */
+const qs = (sel, parent=document) => parent.querySelector(sel);
+const qsa = (sel, parent=document) => Array.from(parent.querySelectorAll(sel));
+
+function setTheme(config){
+  if(!config) return;
+  document.documentElement.style.setProperty('--primary', config.primaryColor || '#009FE3');
+  document.documentElement.style.setProperty('--accent', config.accentColor || '#39B54A');
+  document.documentElement.style.setProperty('--danger', config.dangerColor || '#EF4444');
+}
+function escapeHtml(value){
+  return String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+}
+function statusBadge(status){
+  const s = String(status || '').toLowerCase();
+  const cls = s.includes('belum') ? 'warning' : (s.includes('tercapai') || s.includes('open') || s.includes('aktif') ? 'success' : 'badge');
+  return `<span class="badge ${cls}">${escapeHtml(status || '-')}</span>`;
+}
+
+function normalizeClientText(value){ return String(value || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function isActiveClient(value){ return normalizeClientText(value) === 'aktif'; }
+function isRequiredClient(value){ return normalizeClientText(value) === 'yes'; }
+function getToken(){ return localStorage.getItem('csi_survey_token') || ''; }
+function setToken(token){ localStorage.setItem('csi_survey_token', token); }
+function clearToken(){ localStorage.removeItem('csi_survey_token'); }
+
+let WEB_APP_URL = '';
+function normalizeBaseUrl_(url){ return String(url || '').split('?')[0].replace(/\/?$/, ''); }
+function fallbackBaseUrl_(){ return normalizeBaseUrl_(window.location.origin + window.location.pathname); }
+function appUrl(route){
+  const base = normalizeBaseUrl_(WEB_APP_URL) || fallbackBaseUrl_();
+  if(!route || route === 'form') return base + '?page=form';
+  return base + '?page=' + encodeURIComponent(route);
+}
+// FIX NAVIGASI (blank di iframe sandboxed / Google Sites / userCodeAppPanel):
+// sebelumnya goLogin()/goAdmin() memakai window.location.href = ... (reload
+// halaman PENUH). Ini dianggap "navigasi top-level" oleh browser dan
+// DIBLOKIR saat aplikasi diakses lewat iframe yang sandboxed (mis. di-embed
+// di Google Sites), dan berisiko race condition menuju alamat internal
+// googleusercontent.com yang salah sebelum WEB_APP_URL sempat diambil.
+// Sekarang keduanya pindah tampilan DI TEMPAT (client-side) -- pola yang
+// SAMA PERSIS dengan goForm() yang sudah terbukti aman -- sehingga tidak
+// pernah dianggap navigasi oleh browser dan tidak pernah salah alamat.
+function goLogin(){
+  try{ history.pushState(null, '', appUrlPath_('login')); }catch(e){}
+  showView('login');
+  initLogin();
+}
+function goAdmin(){
+  try{ history.pushState(null, '', appUrlPath_('admin')); }catch(e){}
+  showView('admin');
+  initAdmin();
+}
+// Path relatif untuk history.pushState (BUKAN appUrl() yang absolut/dipakai
+// utk link berbagi) -- pushState tidak butuh domain, cukup ?page=... supaya
+// URL bar & tombol back/forward browser tetap konsisten.
+function appUrlPath_(route){
+  if(!route || route === 'form') return '?page=form';
+  return '?page=' + encodeURIComponent(route);
+}
+function goForm(){
+  // Client-side switch: jauh lebih cepat dibanding reload Web App.
+  // Cocok untuk tombol "Buka Form" dari dashboard admin.
+  try{ history.replaceState(null, '', '?page=form'); }catch(e){}
+  showView('form');
+  loadForm({preferCache:false, backgroundRefresh:false});
+}
+
+function showBootError(message){
+  const el = qs('#bootError');
+  if(el) el.innerHTML = `<div class="alert danger mt">${escapeHtml(message)}</div>`;
+}
+function hideBoot(){ const el = qs('#bootScreen'); if(el) el.classList.add('hidden'); }
+function showFatalError(message, detail=''){
+  hideBoot();
+  ['form','login','admin'].forEach(v=>{ const el=qs('#view-'+v); if(el) el.classList.add('hidden'); });
+  const boot = qs('#bootScreen');
+  if(boot){
+    boot.classList.remove('hidden');
+    boot.innerHTML = `<div class="boot-card"><h2>Aplikasi gagal dimuat</h2><div class="alert danger">${escapeHtml(message || 'Terjadi kesalahan tidak diketahui.')}</div>${detail?`<p class="small muted">${escapeHtml(detail)}</p>`:''}<button class="btn" onclick="location.reload()">Refresh</button> <button class="btn btn-light" onclick="goLogin()">Login Admin</button></div>`;
+  } else {
+    alert(message);
+  }
+}
+window.addEventListener('error', e=>showFatalError(e.message || 'JavaScript error', e.filename ? `${e.filename}:${e.lineno}` : ''));
+window.addEventListener('unhandledrejection', e=>showFatalError((e.reason && e.reason.message) || String(e.reason || 'Promise error')));
+
+/* =================================================================
+ * API CLIENT (GitHub Pages -> Google Apps Script JSON API)
+ * Semua pemanggilan lama runServer('namaFungsi', [args]) tetap sama,
+ * hanya jalurnya yang berganti dari google.script.run ke fetch.
+ * ================================================================= */
+const API_URL = (window.CSI_CONFIG && window.CSI_CONFIG.API_URL) || '';
+const API_TIMEOUT_MS = 45000;
+const API_READ_RE = /^(get|check|ping|health|list|preview)/;
+function sleepMs_(ms){ return new Promise(r=>setTimeout(r, ms)); }
+async function apiPost_(fn, args){
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), API_TIMEOUT_MS);
+  try{
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: fn, args: args}),
+      redirect: 'follow',
+      signal: ctrl.signal
+    });
+    if(!res.ok) throw new Error('Server mengembalikan status ' + res.status + '.');
+    const text = await res.text();
+    try{ return JSON.parse(text); }
+    catch(e){ throw new Error('Respons server bukan JSON. Pastikan deployment Apps Script diatur "Anyone" dan API_URL di config.js benar.'); }
+  }catch(err){
+    if(err && err.name === 'AbortError') throw new Error('Server terlalu lama merespons. Coba lagi.');
+    throw err;
+  }finally{ clearTimeout(timer); }
+}
+async function runServer(fn, args=[]){
+  if(!API_URL || /ISI_|PASTE|DEPLOYMENT_ID/.test(API_URL)){
+    throw new Error('API_URL belum diisi di config.js.');
+  }
+  const isRead = API_READ_RE.test(fn);
+  const isSubmit = fn === 'submitResponse';
+  const maxTry = isRead ? 3 : (isSubmit ? 4 : 1);
+  let retriedAfterError = false, lastErr = null;
+  for(let attempt = 1; attempt <= maxTry; attempt++){
+    try{
+      const data = await apiPost_(fn, args);
+      if(isSubmit && data && data.success === false){
+        if(/sibuk/i.test(data.message || '') && attempt < maxTry){
+          await sleepMs_(900 * attempt + Math.floor(Math.random() * 600));
+          continue;
+        }
+        // Setelah gangguan jaringan, bisa jadi kiriman pertama sebenarnya sudah tercatat.
+        if(retriedAfterError && /tercatat|sudah/i.test(data.message || '')){
+          return {success: true, message: 'Jawaban Anda sudah tercatat. Terima kasih atas partisipasi Anda.', no_referensi: '-'};
+        }
+      }
+      return data;
+    }catch(err){
+      lastErr = err;
+      if(attempt < maxTry){ retriedAfterError = true; await sleepMs_(700 * attempt); continue; }
+    }
+  }
+  throw lastErr || new Error('Gagal menghubungi server.');
+}
+// WEB_APP_URL sengaja tidak diambil dari server: tautan berbagi harus memakai alamat situs GitHub Pages ini.
+async function resolveWebAppUrl(){ return; }
+
+/* =================================================================
+ * ROUTING — one file, three views, driven by ?page= in the URL
+ * ================================================================= */
+function getRouteParam(){
+  if (typeof INITIAL_ROUTE === 'string' && ['form','login','admin'].indexOf(INITIAL_ROUTE) >= 0) return INITIAL_ROUTE;
+  const route = new URLSearchParams(window.location.search).get('page') || 'form';
+  return ['form','login','admin'].includes(route) ? route : 'form';
+}
+function showView(name){
+  hideBoot();
+  ['form','login','admin'].forEach(v=>{
+    const el = qs('#view-'+v);
+    if(el) el.classList.toggle('hidden', v!==name);
+  });
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  resolveWebAppUrl();
+  initRoute();
+  setTimeout(()=>{
+    const anyVisible = ['form','login','admin'].some(v=>{ const el=qs('#view-'+v); return el && !el.classList.contains('hidden'); });
+    if(!anyVisible) showBootError('Aplikasi belum merespons. Coba refresh halaman atau buka ulang link Web App.');
+  }, 12000);
+});
+function initRoute(){
+  try{
+    const route = getRouteParam();
+    if(route === 'login'){ showView('login'); initLogin(); }
+    else if(route === 'admin'){ showView('admin'); initAdmin(); }
+    else { showView('form'); loadForm(); }
+  }catch(err){
+    showFatalError(err.message || String(err));
+  }
+}
+
+/* =================================================================
+ * PUBLIC FORM
+ * ================================================================= */
+let FORM_DATA = null;
+let ANSWERS = {};
+let FORM_LOAD_IN_PROGRESS = null;
+const FORM_LOCAL_CACHE_KEY = 'csi_public_form_cache_v6';
+const FORM_LOCAL_CACHE_TTL_MS = 60 * 1000; // 1 menit: tetap responsif, tapi master Google Sheet cepat sinkron
+
+/* PATCH 11 (percepatan tampilan <1 detik) — doGet() di Code.gs menyematkan
+ * data form (dan logo, kalau ukurannya wajar) langsung ke HTML sebagai
+ * base64 JSON, supaya form bisa langsung dirender tanpa menunggu request
+ * google.script.run tambahan sama sekali untuk pemuatan halaman pertama.
+ * decodeInlineJson_ pakai TextDecoder supaya karakter non-ASCII (mis. label
+ * skala/emoticon) tetap benar, bukan sekadar atob() biasa. */
+function decodeInlineJson_(b64){
+  try{
+    if(!b64) return null;
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+    const text = new TextDecoder('utf-8').decode(bytes);
+    return JSON.parse(text);
+  }catch(e){ return null; }
+}
+let INLINE_FORM_DATA_CONSUMED_ = false;
+function consumeInlineFormData_(){
+  // Hanya berlaku SEKALI untuk pemuatan halaman pertama — pemuatan/refresh
+  // berikutnya (mis. checkPublicFormVersion, klik "Coba Lagi") harus tetap
+  // lewat jalur normal (localStorage/RPC), bukan memakai ulang snapshot
+  // lama yang sudah disematkan di HTML awal.
+  if(INLINE_FORM_DATA_CONSUMED_) return null;
+  INLINE_FORM_DATA_CONSUMED_ = true;
+  try{
+    const form = (typeof INITIAL_FORM_DATA_B64 === 'string' && INITIAL_FORM_DATA_B64) ? decodeInlineJson_(INITIAL_FORM_DATA_B64) : null;
+    if(!form || !form.success) return null;
+    return { form: form };
+  }catch(e){ return null; }
+}
+
+/* PATCH 10 (Tahap 3 - fix logo) — logo tidak lagi dimuat browser langsung
+ * dari link Google Drive (bisa diblokir kebijakan sharing organisasi atau
+ * dibatasi Google untuk hotlink <img>). Sebagai gantinya backend mengirim
+ * isi gambarnya langsung sebagai data URI lewat getLogoAsset(), dipanggil
+ * PARALEL dengan data lain (bukan berurutan) supaya tidak menambah waktu
+ * loading. window.LOGO_DATA_URI menang atas cfg.logoUrl (link Drive lama)
+ * kalau tersedia. */
+window.LOGO_DATA_URI = '';
+async function refreshLogoAsset(){
+  try{
+    const res = await runServer('getLogoAsset');
+    window.LOGO_DATA_URI = (res && res.success && res.logoDataUri) ? res.logoDataUri : '';
+  }catch(e){ /* biarkan nilai lama / fallback logoUrl kalau gagal */ }
+  return window.LOGO_DATA_URI;
+}
+function currentLogoSrc(cfg){
+  return window.LOGO_DATA_URI || (cfg && cfg.logoUrl) || '';
+}
+
+function setLocalFormCache(data){
+  try{ localStorage.setItem(FORM_LOCAL_CACHE_KEY, JSON.stringify({ts:Date.now(), data:data})); }catch(e){}
+}
+function getLocalFormCache(maxAgeMs=FORM_LOCAL_CACHE_TTL_MS){
+  try{
+    const raw = localStorage.getItem(FORM_LOCAL_CACHE_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw);
+    if(!parsed || !parsed.data) return null;
+    if(maxAgeMs && Date.now() - Number(parsed.ts || 0) > maxAgeMs) return null;
+    return parsed.data;
+  }catch(e){ return null; }
+}
+
+function clearLocalFormCache(){ try{ localStorage.removeItem(FORM_LOCAL_CACHE_KEY); }catch(e){} }
+function formHasStarted(){ return Object.keys(ANSWERS || {}).length > 0 || !!(qs('#nama_lengkap') && qs('#nama_lengkap').value); }
+function currentFormVersion(){ return FORM_DATA && FORM_DATA.meta ? FORM_DATA.meta.dataVersion : ''; }
+function showFormNotice(message){
+  let el = qs('#formNotice');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'formNotice';
+    el.className = 'alert warning form-notice';
+    const app = qs('#app');
+    if(app) app.prepend(el);
+  }
+  el.textContent = message;
+}
+let FORM_VERSION_TIMER = null;
+let LAST_MASTER_PING = null;
+function startFormVersionWatch(){
+  if(FORM_VERSION_TIMER) return;
+  FORM_VERSION_TIMER = setInterval(async ()=>{
+    const formVisible = qs('#view-form') && !qs('#view-form').classList.contains('hidden');
+    if(!formVisible || document.hidden) return;
+    try{
+      const p = await runServer('ping');
+      if(p && p.success){
+        if(LAST_MASTER_PING !== null && p.master !== LAST_MASTER_PING) checkPublicFormVersion({silent:true});
+        LAST_MASTER_PING = p.master;
+      }
+    }catch(e){ /* jangan ganggu responden */ }
+  }, 30000);
+}
+async function checkPublicFormVersion({silent=false}={}){
+  try{
+    const res = await runServer('getPublicFormVersion');
+    if(!res || !res.success || !res.dataVersion) return;
+    const localVersion = currentFormVersion();
+    if(localVersion && res.dataVersion !== localVersion){
+      clearLocalFormCache();
+      if(formHasStarted()){
+        showFormNotice('Data kuisioner/master baru saja diperbarui. Selesaikan pengisian ini atau refresh form sebelum mulai ulang.');
+        return;
+      }
+      await fetchPublicFormDataFresh({silent:false, forceFresh:true});
+      if(!silent) showFormNotice('Form sudah diperbarui mengikuti master data terbaru.');
+    }
+  }catch(e){ /* jangan ganggu responden jika pengecekan versi gagal */ }
+}
+window.addEventListener('focus', ()=>{
+  const formVisible = qs('#view-form') && !qs('#view-form').classList.contains('hidden');
+  if(formVisible) checkPublicFormVersion({silent:true});
+});
+function showFormSkeleton(label='Memuat form...'){
+  const app = qs('#app');
+  if(!app) return;
+  app.className = 'boot-card';
+  app.innerHTML = `<div style="display:flex;align-items:center;gap:14px"><div class="spinner"></div><div><strong>${escapeHtml(label)}</strong><br><span class="muted">Menyiapkan data kuisioner.</span></div></div><div class="skeleton-title skeleton mt"></div><div class="skeleton-row"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line"></div></div>`;
+}
+async function fetchPublicFormDataFresh({silent=false, forceFresh=false}={}){
+  if(FORM_LOAD_IN_PROGRESS) return FORM_LOAD_IN_PROGRESS;
+  FORM_LOAD_IN_PROGRESS = Promise.all([
+      runServer('getPublicFormData', [{forceFresh: !!forceFresh}]),
+      refreshLogoAsset()
+    ])
+    .then(([data])=>{
+      FORM_DATA = data;
+      setLocalFormCache(data);
+      setTheme(data.config);
+      if(!silent) renderForm();
+      return data;
+    })
+    .finally(()=>{ FORM_LOAD_IN_PROGRESS = null; });
+  return FORM_LOAD_IN_PROGRESS;
+}
+async function prefetchPublicFormData(){
+  if(getLocalFormCache()) return;
+  try{ await fetchPublicFormDataFresh({silent:true}); }catch(e){}
+}
+async function loadForm(options={}){
+  const preferCache = options.preferCache !== false;
+  const backgroundRefresh = options.backgroundRefresh !== false;
+  try{
+    // PATCH 11 (percepatan tampilan <1 detik): data PERTANYAAN form yang
+    // sudah disematkan server di HTML awal (lihat doGet() di Code.gs)
+    // dipakai duluan, sebelum localStorage maupun request ke server — ini
+    // menghilangkan satu putaran request penuh untuk pemuatan halaman
+    // pertama. Hanya berlaku sekali (consumeInlineFormData_ menandainya
+    // "terpakai"), supaya pemuatan/refresh berikutnya tetap lewat jalur
+    // normal. Logo TIDAK ikut disematkan (lihat catatan di doGet()) — jadi
+    // tetap diambil lewat refreshLogoAsset() di latar belakang seperti
+    // biasa (Tahap 3), tanpa memblokir tampilnya pertanyaan.
+    const inline = consumeInlineFormData_();
+    if(inline){
+      FORM_DATA = inline.form;
+      setLocalFormCache(inline.form);
+      setTheme(inline.form.config);
+      renderForm();
+      // Render ulang HANYA kalau responden belum mulai mengisi jawaban
+      // apa pun (pola yang sama seperti jalur cache di bawah) — renderForm()
+      // menulis ulang seluruh HTML form, jadi kalau dipanggil lagi setelah
+      // responden mulai mengisi, jawaban yang sudah diketik bisa hilang.
+      refreshLogoAsset().then(uri=>{ if(uri && Object.keys(ANSWERS || {}).length === 0) renderForm(); }).catch(()=>{});
+      return;
+    }
+
+    const cached = preferCache ? getLocalFormCache() : null;
+    if(cached){
+      FORM_DATA = cached;
+      setTheme(FORM_DATA.config);
+      renderForm();
+      if(backgroundRefresh){
+        fetchPublicFormDataFresh({silent:true}).then(fresh=>{
+          // Render ulang hanya jika user belum mulai mengisi, agar jawaban tidak hilang.
+          if(Object.keys(ANSWERS || {}).length === 0){ FORM_DATA = fresh; renderForm(); }
+        }).catch(()=>{});
+      }
+      return;
+    }
+    showFormSkeleton();
+    await fetchPublicFormDataFresh({silent:false});
+  }catch(err){
+    const app = qs('#app');
+    if(app) app.innerHTML = `<div class="alert danger">Gagal memuat form: ${escapeHtml(err.message || String(err))}</div><button class="btn btn-light" onclick="loadForm({preferCache:false})">Coba Lagi</button>`;
+  }
+}
+
+function renderForm(){
+  const data = FORM_DATA || {};
+  const cfg = data.config || {};
+  const period = data.period || {};
+  const logoSrc = currentLogoSrc(cfg);
+  const logo = logoSrc ? `<img src="${escapeHtml(logoSrc)}" alt="Logo">` : `<div class="logo-fallback">CSI</div>`;
+  const adminLink = `<a class="admin-link" href="javascript:void(0)" onclick="goLogin();return false;" title="Admin">👤 Admin</a>`;
+  const periodName = [period.tahun, period.semester].filter(Boolean).join(' - ') || 'Periode belum tersedia';
+
+  if(!data.isOpen){
+    qs('#app').className = '';
+    qs('#app').innerHTML = `
+      <div class="hero">
+        <div class="hero-inner">
+          <div class="brand">${logo}<div class="brand-title"><h1>${escapeHtml(cfg.appName || 'Customer Satisfaction Index')}</h1><p>${escapeHtml(cfg.appSubtitle || '')} • ${escapeHtml(cfg.companyName || '')}</p></div></div>
+          <div class="hero-actions">${adminLink}</div>
+        </div>
+      </div>
+      <div class="card"><div class="alert warning">${escapeHtml(data.message || 'Kuisioner belum dibuka.')}</div><p class="muted">Silakan hubungi Admin untuk informasi periode pengisian.</p></div>`;
+    return;
+  }
+
+  const formSections = getVisibleFormSections(data.sections || []);
+  const totalRequired = countRequiredQuestions(formSections);
+  qs('#app').className = '';
+  qs('#app').innerHTML = `
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="brand">${logo}<div class="brand-title"><h1>${escapeHtml(cfg.appName || 'Customer Satisfaction Index')}</h1><p>${escapeHtml(cfg.appSubtitle || '')} • ${escapeHtml(cfg.companyName || '')}</p></div></div>
+        <div class="hero-actions"><span class="badge">🟢 Periode Dibuka</span>${adminLink}</div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="mini-card period-card">
+        <span class="badge">Periode Pengisian</span>
+        <h2>${escapeHtml(periodName)}</h2>
+        <p>${escapeHtml(period.nama_periode || '')}</p>
+      </div>
+      ${renderKetentuan(data.ketentuan)}
+    </div>
+
+    <div class="card respondent-card">
+      <div class="respondent-head"><div><span class="step-pill">1</span></div><div style="flex:1"><h2>Data Responden</h2><p class="muted" style="margin:4px 0 0">Lengkapi identitas sebelum mengisi kuisioner.</p></div></div>
+      <div class="form-group"><label>Nama Lengkap *</label><input class="input" id="nama_lengkap" placeholder="Masukkan nama lengkap"></div><div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden"><label>Jangan diisi</label><input id="hp_field" name="hp_field" tabindex="-1" autocomplete="off"></div>
+      <div class="grid-2">
+        <div class="form-group"><label>Jabatan *</label><select id="id_jabatan"><option value="">Pilih Jabatan</option>${(data.jabatan||[]).map(j=>`<option value="${escapeHtml(j.id_jabatan)}">${escapeHtml(j.nama_jabatan)}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Unit Kerja *</label><select id="id_unit"><option value="">Pilih Unit Kerja</option>${(data.units||[]).map(u=>`<option value="${escapeHtml(u.id_unit)}">${escapeHtml(u.nama_unit)}</option>`).join('')}</select></div>
+      </div>
+    </div>
+
+    <div class="card progress-card">
+      <div class="progress-head"><strong>Progress Pengisian</strong><div><span id="progressText">0%</span> <span id="progressCount" class="progress-count">0 dari ${totalRequired} wajib</span></div></div>
+      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+    </div>
+
+    <div id="questionWrap">${renderSections(formSections, data.skala || [])}</div>
+
+    <div class="card submit-card">
+      <div><strong>Pastikan seluruh jawaban wajib sudah terisi.</strong><br><span class="muted small">Jawaban akan tersimpan sebagai data evaluasi CSI.</span></div>
+      <button id="submitBtn" class="btn btn-success" onclick="submitForm()">Kirim Kuisioner</button>
+    </div>
+
+    <p class="footer-note">${escapeHtml(cfg.footerText || '')} • v${escapeHtml(cfg.appVersion || '1.0')}</p>
+  `;
+  bindInputs();
+  updateProgress();
+  startFormVersionWatch();
+  bindSectionHoverExpand();
+  bindSectionScrollExpand();
+}
+
+// PATCH 12 — buka section otomatis saat mouse diarahkan ke area section,
+// KHUSUS perangkat dengan mouse/hover asli (laptop & desktop). Di HP/tablet
+// (layar sentuh) tidak ada status hover sungguhan, jadi perilaku di sana
+// TETAP seperti semula: buka/tutup dengan tap pada judul section (native
+// <details>/<summary>) — baris ini sengaja tidak dijalankan di sana.
+//
+// Section yang terbuka lewat hover SENGAJA TIDAK ditutup otomatis saat mouse
+// menjauh. Ini untuk menghindari dua masalah: (1) section menutup sendiri
+// saat mouse digerakkan ke bawah untuk memilih jawaban skala, (2) section
+// terbuka/tertutup sendiri ("kedip-kedip") saat halaman di-scroll pakai mouse
+// wheel. Section tetap bisa ditutup manual dengan klik judulnya seperti biasa.
+function bindSectionHoverExpand(){
+  if(!window.matchMedia || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  qsa('#questionWrap .section-card').forEach(function(details){
+    details.addEventListener('mouseenter', function(){
+      if(!details.open) details.open = true;
+    });
+  });
+}
+
+// PATCH 13 — padanan untuk HP/tablet (layar sentuh, tidak ada hover asli):
+// section dibuka otomatis begitu mulai terlihat di layar saat di-scroll,
+// bukan menunggu tap. Sengaja HANYA jalan di perangkat yang TIDAK punya
+// hover asli (desktop/laptop tetap pakai bindSectionHoverExpand() di atas),
+// supaya kedua perilaku tidak tumpang tindih.
+//
+// Sama seperti versi hover: TIDAK menutup otomatis saat section keluar
+// layar lagi — supaya jawaban yang sedang diisi tidak tiba-tiba hilang dari
+// pandangan dan tidak "kedip-kedip" saat scroll cepat. Tetap bisa ditutup
+// manual dengan tap judul section seperti biasa.
+function bindSectionScrollExpand(){
+  if(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  if(!('IntersectionObserver' in window)) return; // browser sangat lama: biarkan tap manual saja
+
+  const sections = qsa('#questionWrap .section-card');
+  if(!sections.length) return;
+
+  const observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting && !entry.target.open){
+        entry.target.open = true;
+      }
+    });
+  }, {
+    root: null,
+    // section dianggap "terlihat" begitu bagian atasnya masuk ke ~40% layar
+    // teratas — bukan menunggu section itu 100% kelihatan penuh dulu.
+    rootMargin: '0px 0px -60% 0px',
+    threshold: 0
+  });
+
+  sections.forEach(function(details){ observer.observe(details); });
+}
+
+
+function isSuggestionSection(section){
+  // Patch 5: jangan sembunyikan pertanyaan berdasarkan nama section.
+  // Tampil/tidak tampil sepenuhnya mengikuti status di Google Sheet.
+  return false;
+}
+function getVisibleFormSections(sections){
+  return (sections || []);
+}
+
+function countRequiredQuestions(sections){
+  return (sections || []).reduce((sum, section)=> sum + ((section.questions || []).filter(q=>isRequiredClient(q.wajib_diisi)).length), 0);
+}
+
+function renderKetentuan(items){
+  const content = (!items || !items.length)
+    ? '<p class="muted">Ketentuan pengisian belum tersedia.</p>'
+    : items.map(item=>`<h2>${escapeHtml(item.judul)}</h2><p>${escapeHtml(item.isi_ketentuan)}</p>`).join('');
+  return `<details class="mini-card ketentuan-card" open><summary>Ketentuan Pengisian</summary>${content}</details>`;
+}
+
+function renderSections(sections, scales){
+  if(!sections || !sections.length) return `<div class="card empty-state">Belum ada pertanyaan aktif. Silakan lengkapi master pertanyaan di menu Setup Data.</div>`;
+  return sections.map((section, index) => `
+    <details class="section-card" data-section="${escapeHtml(section.id_section)}" ${index===0?'open':''}>
+      <summary>
+        <div class="section-summary">
+          <div class="section-title-wrap"><span class="step-pill">${index+2}</span><div><h2 class="section-title">${escapeHtml(section.nama_section)}</h2>${section.deskripsi_section ? `<p class="section-desc">${escapeHtml(section.deskripsi_section)}</p>` : ''}</div></div>
+          <span class="section-chevron">⌄</span>
+        </div>
+      </summary>
+      <div class="section-body">${(section.questions || []).map(q => renderQuestion(q, scales)).join('') || '<p class="muted">Belum ada pertanyaan pada section ini.</p>'}</div>
+    </details>`).join('');
+}
+
+function renderQuestion(q, scales){
+  const required = isRequiredClient(q.wajib_diisi) ? '<span class="badge warning">Wajib</span>' : '<span class="badge">Opsional</span>';
+  if(q.tipe_pertanyaan === 'textarea'){
+    return `<div class="question" data-qid="${escapeHtml(q.id_pertanyaan)}" data-type="textarea" data-required="${isRequiredClient(q.wajib_diisi) ? 'yes' : 'no'}">
+      <div class="question-title">${escapeHtml(q.kode_pertanyaan)}. ${escapeHtml(q.teks_pertanyaan)} ${required}</div>
+      <textarea class="answer-text" placeholder="Tulis jawaban di sini..."></textarea>
+    </div>`;
+  }
+  return `<div class="question" data-qid="${escapeHtml(q.id_pertanyaan)}" data-type="scale" data-required="${isRequiredClient(q.wajib_diisi) ? 'yes' : 'no'}">
+    <div class="question-title">${escapeHtml(q.kode_pertanyaan)}. ${escapeHtml(q.teks_pertanyaan)} ${required}</div>
+    <div class="scale">${(scales||[]).map(s => `<button type="button" onclick="chooseScale('${escapeHtml(q.id_pertanyaan)}', ${Number(s.nilai)}, this)"><span>${escapeHtml(s.emoticon)}</span>${escapeHtml(s.label)}</button>`).join('')}</div>
+  </div>`;
+}
+
+function bindInputs(){
+  qsa('.answer-text').forEach(el=>el.addEventListener('input', function(){
+    const qid = this.closest('.question').dataset.qid;
+    ANSWERS[qid] = this.value;
+    updateProgress();
+  }));
+}
+
+function chooseScale(qid, value, btn){
+  ANSWERS[qid] = value;
+  qsa(`[data-qid="${qid}"] .scale button`).forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateProgress();
+}
+
+function updateProgress(){
+  const required = qsa('.question[data-required="yes"]');
+  const answered = required.filter(q => {
+    const val = ANSWERS[q.dataset.qid];
+    return val !== undefined && String(val).trim() !== '';
+  }).length;
+  const pct = required.length ? Math.round(answered / required.length * 100) : 100;
+  const bar = qs('#progressBar');
+  const text = qs('#progressText');
+  const count = qs('#progressCount');
+  if(bar) bar.style.width = pct + '%';
+  if(text) text.textContent = pct + '%';
+  if(count) count.textContent = `${answered} dari ${required.length} wajib`;
+}
+
+
+async function submitForm(){
+  const nama = qs('#nama_lengkap').value;
+  const idJabatan = qs('#id_jabatan').value;
+  const idUnit = qs('#id_unit').value;
+
+  if(!nama.trim()){ alert('Nama lengkap wajib diisi.'); return; }
+  if(!idJabatan){ alert('Jabatan wajib dipilih.'); return; }
+  if(!idUnit){ alert('Unit kerja wajib dipilih.'); return; }
+
+  const missing = qsa('.question[data-required="yes"]').filter(q=>{
+    const val = ANSWERS[q.dataset.qid];
+    return val === undefined || String(val).trim() === '';
+  });
+  if(missing.length){ alert('Mohon lengkapi semua pertanyaan yang wajib diisi (ditandai *) sebelum submit.'); return; }
+
+  const payload = {
+    nama_lengkap: nama,
+    id_jabatan: idJabatan,
+    id_unit: idUnit,
+    answers: ANSWERS,
+    hp: (qs('#hp_field') && qs('#hp_field').value) || '',
+    user_agent: navigator.userAgent
+  };
+  const btn = qs('#submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px"></span> Menyimpan...';
+  let submitTimer = setTimeout(()=>{
+    const app = qs('#app');
+    if(app && btn.disabled){
+      btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px"></span> Masih menyimpan...';
+    }
+  }, 1000);
+  try{
+    const res = await runServer('submitResponse', [payload]);
+    clearTimeout(submitTimer);
+    if(res.success){
+      // Hapus cache dashboard/form lokal agar data terbaru terbaca setelah submit berikutnya.
+      try{ localStorage.removeItem(FORM_LOCAL_CACHE_KEY); }catch(e){}
+      qs('#app').innerHTML = `<div class="hero"><div class="hero-inner"><div><h1 style="color:white;margin:0">✔ Terima kasih</h1><p style="color:rgba(255,255,255,.88)">${escapeHtml(res.message)}</p></div></div></div><div class="card right"><h3>No. Referensi</h3><div class="badge success">${escapeHtml(res.no_referensi)}</div><br><br><button class="btn" onclick="goForm()">Selesai</button></div>`;
+    }else{
+      alert(res.message);
+      btn.disabled = false;
+      btn.textContent = 'Kirim Kuisioner';
+    }
+  }catch(err){
+    clearTimeout(submitTimer);
+    alert('Gagal mengirim: ' + (err.message || String(err)));
+    btn.disabled = false;
+    btn.textContent = 'Kirim Kuisioner';
+  }
+}
+
+/* =================================================================
+ * ADMIN LOGIN
+ * ================================================================= */
+async function initLogin(){
+  try{
+    const [res] = await Promise.all([runServer('getBrandingInfo'), refreshLogoAsset()]);
+    const cfg = res.config || {};
+    setTheme(cfg);
+    const logoSrc = currentLogoSrc(cfg);
+    const logo = logoSrc ? `<img src="${escapeHtml(logoSrc)}" style="max-height:70px;object-fit:contain">` : '';
+    qs('#brand').innerHTML = `${logo}<h2>${escapeHtml(cfg.appName || 'Admin')}</h2><p class="muted">Admin Dashboard</p>`;
+  }catch(e){ /* keep default branding if this fails */ }
+
+  // FIX NAVIGASI: sekarang initLogin() bisa dipanggil berkali-kali tanpa
+  // reload (lewat goLogin()), jadi listener lama dilepas dulu supaya tombol
+  // Enter tidak memicu submitLogin() dobel.
+  const passwordEl = qs('#password');
+  if(passwordEl){
+    if(passwordEl._enterHandler) passwordEl.removeEventListener('keydown', passwordEl._enterHandler);
+    passwordEl._enterHandler = e=>{ if(e.key==='Enter') submitLogin(); };
+    passwordEl.addEventListener('keydown', passwordEl._enterHandler);
+  }
+}
+
+function togglePassword(cb){ qs('#password').type = cb.checked ? 'text' : 'password'; }
+
+async function submitLogin(){
+  const btn = qs('#loginBtn');
+  btn.disabled = true; btn.textContent = 'Memproses...';
+  try{
+    const res = await runServer('loginAdmin', [qs('#username').value, qs('#password').value, navigator.userAgent]);
+    if(res.success){ setToken(res.token); goAdmin(); }
+    else { qs('#msg').innerHTML = `<div class="alert danger">${escapeHtml(res.message)}</div>`; btn.disabled=false; btn.textContent='Login'; }
+  }catch(err){
+    qs('#msg').innerHTML = `<div class="alert danger">Gagal login: ${escapeHtml(err.message || String(err))}</div>`;
+    btn.disabled=false; btn.textContent='Login';
+  }
+}
+
+/* =================================================================
+ * ADMIN DASHBOARD
+ * ================================================================= */
+let ADMIN = null;
+let DASHBOARD = null;
+let SETUP = null;
+
+function renderAdminMessage(title, message, actionLabel='Login Admin', actionFn='goLogin()'){
+  const content = qs('#content');
+  if(content){
+    content.innerHTML = `<div class="empty-state"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(message)}</p><button class="btn" onclick="${actionFn}">${escapeHtml(actionLabel)}</button></div>`;
+  }
+}
+
+
+/* =================================================================
+ * PERIODE BARU (wizard semester)
+ * ================================================================= */
+function newPeriodInput_(){
+  return {tahun: qs('#np_tahun').value, semester: qs('#np_semester').value, tanggal_mulai: qs('#np_mulai').value, tanggal_selesai: qs('#np_selesai').value};
+}
+function renderNewPeriodPlan_(res){
+  const plan = res.plan || {}; const j = plan.jumlah || {};
+  const warn = (plan.warnings||[]).map(w=>`<li>${escapeHtml(w)}</li>`).join('');
+  return `<div class="alert ${res.dryRun ? '' : 'success'}"><strong>${escapeHtml(res.message || '')}</strong><br>
+    Periode <code>${escapeHtml(plan.id_periode)}</code> • Survei <code>${escapeHtml(plan.id_survey)}</code> (disalin dari ${escapeHtml(plan.sumber_survey)} / ${escapeHtml(plan.sumber_periode)})<br>
+    Section ${j.section} • Pertanyaan ${j.pertanyaan} • Skala ${j.skala} • Ketentuan ${j.ketentuan} • Target unit ${j.target_unit} • Target skor ${j.target_skor}
+    ${warn ? `<ul style="margin:8px 0 0 18px">${warn}</ul>` : ''}</div>`;
+}
+async function newPeriodPreview(){
+  const box = qs('#newPeriodBox'); box.innerHTML = '<div class="spinner"></div>';
+  try{
+    const res = await runServer('previewNewPeriod', [getToken(), newPeriodInput_()]);
+    box.innerHTML = res.success ? renderNewPeriodPlan_(res) : `<div class="alert danger">${escapeHtml(res.message)}</div>`;
+  }catch(err){ box.innerHTML = `<div class="alert danger">${escapeHtml(err.message || String(err))}</div>`; }
+}
+async function newPeriodCreate(){
+  const inp = newPeriodInput_();
+  if(!confirm(`Buat periode draft PRD${inp.tahun}S${inp.semester}? Data lama tidak diubah.`)) return;
+  const box = qs('#newPeriodBox'); box.innerHTML = '<div class="spinner"></div>';
+  try{
+    const res = await runServer('createNewPeriod', [getToken(), inp]);
+    if(!res.success){ box.innerHTML = `<div class="alert danger">${escapeHtml(res.message)}</div>`; return; }
+    clearLocalFormCache();
+    const html = renderNewPeriodPlan_(res);
+    await loadSetup();
+    const btn = qsa('.setup-tabs button').find(b=>/Periode Baru/.test(b.textContent));
+    showSetupTab('periode', btn);
+    qs('#newPeriodBox').innerHTML = html;
+  }catch(err){ box.innerHTML = `<div class="alert danger">${escapeHtml(err.message || String(err))}</div>`; }
+}
+async function newPeriodActivate(id){
+  if(!confirm(`Aktifkan periode ${id}? Periode aktif sekarang akan ditutup dan form langsung memakai periode ${id}.`)) return;
+  try{
+    const res = await runServer('activateNewPeriod', [getToken(), {id_periode: id}]);
+    alert(res.message || (res.success ? 'Berhasil.' : 'Gagal.'));
+    if(res.success){ clearLocalFormCache(); loadSetup().then(()=>{ const btn = qsa('.setup-tabs button').find(b=>/Periode Baru/.test(b.textContent)); showSetupTab('periode', btn); }); }
+  }catch(err){ alert('Gagal mengaktifkan: ' + (err.message || String(err))); }
+}
+
+/* =================================================================
+ * REALTIME RINGAN (polling versi data) untuk layar admin
+ * ================================================================= */
+let ADMIN_PAGE_NOW = 'dashboard', LIVE_LAST = null, LIVE_TIMER = null, LIVE_BUSY = false;
+function setLiveBadge(state){
+  const el = qs('#liveBadge'); if(!el) return;
+  el.dataset.state = state;
+  el.textContent = state === 'live' ? '● Live' : (state === 'update' ? '● Diperbarui' : '● Offline');
+}
+async function adminLiveTick(){
+  const view = qs('#view-admin');
+  if(!view || view.classList.contains('hidden') || document.hidden || !getToken() || LIVE_BUSY) return;
+  LIVE_BUSY = true;
+  try{
+    const p = await runServer('ping');
+    if(!p || !p.success){ setLiveBadge('offline'); return; }
+    const key = p.resp + '|' + p.master;
+    if(LIVE_LAST !== null && key !== LIVE_LAST) await liveRefreshCurrent();
+    else setLiveBadge('live');
+    LIVE_LAST = key;
+  }catch(e){ setLiveBadge('offline'); }
+  finally{ LIVE_BUSY = false; }
+}
+async function liveRefreshCurrent(){
+  if(ADMIN_PAGE_NOW === 'dashboard'){
+    const res = await runServer('getDashboardData', [getToken(), '']);
+    if(res && res.success){ DASHBOARD = res; renderDashboard(); setLiveBadge('update'); setTimeout(()=>setLiveBadge('live'), 4000); }
+  }else if(ADMIN_PAGE_NOW === 'monitoring' && qs('#monitorPeriod')){
+    await reloadMonitoringByPeriod(); setLiveBadge('update'); setTimeout(()=>setLiveBadge('live'), 4000);
+  }else{ setLiveBadge('live'); }
+}
+function startAdminLiveWatch(){
+  if(LIVE_TIMER) return;
+  setLiveBadge('live');
+  LIVE_TIMER = setInterval(adminLiveTick, 20000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) adminLiveTick(); });
+}
+
+
+/* =================================================================
+ * LAPORAN — Preview periode + unduh Excel/PPT di browser
+ * ================================================================= */
+let REPORT_STATE = { periods: null, bundle: null, loading: false };
+
+async function loadReportPage(){
+  qs('#content').innerHTML = `<div class="rep-hero"><h2>Laporan Evaluasi CSI</h2><p>Pilih periode. Pratinjau akan muncul, lalu unduh sebagai Excel atau PowerPoint.</p></div><div style="display:flex;align-items:center;gap:12px;padding:20px"><div class="spinner"></div><div class="muted">Memuat daftar periode…</div></div>`;
+  try{
+    if(!REPORT_STATE.periods){
+      const mon = await runServer('getMonitoringData', [getToken(), {}]);
+      REPORT_STATE.periods = (mon && mon.success) ? (mon.periods || []) : [];
+      REPORT_STATE.activeId = (mon && mon.activePeriodId) || '';
+    }
+    renderReportPage();
+    if(REPORT_STATE.periods.length){
+      const initial = REPORT_STATE.activeId || REPORT_STATE.periods[0].id_periode;
+      qs('#rep_period').value = initial;
+      await reportLoadBundle();
+    }
+  }catch(err){
+    qs('#content').innerHTML = `<div class="alert danger">Gagal memuat daftar periode: ${escapeHtml(err.message || String(err))}</div>`;
+  }
+}
+
+function renderReportPage(){
+  const periods = REPORT_STATE.periods || [];
+  const options = periods.slice().sort((a,b)=>String(b.id_periode).localeCompare(String(a.id_periode)))
+    .map(p=>`<option value="${escapeHtml(p.id_periode)}">${escapeHtml(p.nama_periode || p.id_periode)} • ${escapeHtml(p.id_survey)}</option>`).join('');
+  const cmpOptions = `<option value="">(Tanpa pembanding)</option>` + periods.slice().sort((a,b)=>String(b.id_periode).localeCompare(String(a.id_periode))).map(p=>`<option value="${escapeHtml(p.id_periode)}">${escapeHtml(p.nama_periode || p.id_periode)}</option>`).join('');
+  qs('#content').innerHTML = `
+    <div class="rep-hero">
+      <h2>Laporan Evaluasi CSI</h2>
+      <p>File dibuat langsung di perangkat Anda. Semua data dari periode yang dipilih — tanpa menyentuh data lain.</p>
+    </div>
+    <div class="card">
+      <h2>Pilih Periode</h2>
+      <p class="muted" style="margin:4px 0 14px">Periode utama wajib. Periode pembanding opsional (muncul di slide "Perbandingan").</p>
+      <div class="rep-select-row">
+        <div class="form-group"><label>Periode utama</label><select class="input" id="rep_period" onchange="reportLoadBundle()">${options || '<option value="">(belum ada periode)</option>'}</select></div>
+        <div class="form-group"><label>Periode pembanding (opsional)</label><select class="input" id="rep_cmp" onchange="reportLoadCompare()">${cmpOptions}</select></div>
+      </div>
+    </div>
+    <div id="rep_preview"></div>
+    <div class="rep-grid" id="rep_actions" style="display:none">
+      <button class="rep-dl-btn" id="btnDlXlsx" onclick="downloadReportExcel()">
+        <div class="rep-dl-icon xlsx">XLS</div>
+        <div class="rep-dl-text"><strong>Unduh Laporan Excel (.xlsx)</strong><span>5 sheet: Ringkasan · Per Section · Per Unit · Per Pertanyaan · Detail Responden</span></div>
+      </button>
+      <button class="rep-dl-btn" id="btnDlPptx" onclick="downloadReportPPT()">
+        <div class="rep-dl-icon pptx">PPT</div>
+        <div class="rep-dl-text"><strong>Unduh Laporan PPT (.pptx)</strong><span>Cover · Ringkasan · Grafik per Section & Unit · Skor terendah · Tindak lanjut</span></div>
+      </button>
+    </div>
+  `;
+}
+
+async function reportLoadBundle(){
+  const id = qs('#rep_period') && qs('#rep_period').value;
+  if(!id){ REPORT_STATE.bundle = null; qs('#rep_preview').innerHTML = ''; qs('#rep_actions').style.display='none'; return; }
+  qs('#rep_preview').innerHTML = `<div class="card" style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div class="muted">Memuat data periode ${escapeHtml(id)}…</div></div>`;
+  qs('#rep_actions').style.display = 'none';
+  try{
+    const r = await runServer('getReportBundle', [getToken(), id]);
+    if(!r.success){ qs('#rep_preview').innerHTML = `<div class="alert danger">${escapeHtml(r.message)}</div>`; return; }
+    REPORT_STATE.bundle = r;
+    renderReportPreview();
+    qs('#rep_actions').style.display = '';
+    await reportLoadCompare();
+  }catch(err){ qs('#rep_preview').innerHTML = `<div class="alert danger">Gagal memuat: ${escapeHtml(err.message || String(err))}</div>`; }
+}
+
+async function reportLoadCompare(){
+  const id = qs('#rep_cmp') && qs('#rep_cmp').value;
+  if(!id){ REPORT_STATE.compare = null; renderReportPreview(); return; }
+  try{
+    const r = await runServer('getReportBundle', [getToken(), id]);
+    REPORT_STATE.compare = r.success ? r : null;
+  }catch(e){ REPORT_STATE.compare = null; }
+  renderReportPreview();
+}
+
+function renderReportPreview(){
+  const b = REPORT_STATE.bundle; if(!b) return;
+  const s = b.summary;
+  const cmp = REPORT_STATE.compare;
+  const unitBelow = (b.unitSummary || []).filter(u=>Number(u.rata_rata_skor||0) < Number(s.sasaran_skor||0) && Number(u.jumlah_mengisi||0) > 0).length;
+  const low = (b.questionSummary || []).slice().sort((a,b)=>Number(a.rata_rata_skor||0)-Number(b.rata_rata_skor||0)).slice(0,5);
+  let cmpHtml = '';
+  if(cmp){
+    const delta = (a,b)=>{ const d = Number(a||0)-Number(b||0); const cls = d>=0 ? 'success' : 'danger'; const sign = d>=0 ? '+' : ''; return `<span class="badge ${cls}">${sign}${d.toFixed(2)}</span>`; };
+    cmpHtml = `<div class="card" style="margin-top:14px"><h2>Perbandingan dengan ${escapeHtml(cmp.period.nama_periode || cmp.period.id_periode)}</h2>
+      <div class="rep-kpi-grid">
+        <div class="rep-kpi"><label>Rata-rata</label><strong>${b.summary.rata_rata_skor} ${delta(b.summary.rata_rata_skor, cmp.summary.rata_rata_skor)}</strong></div>
+        <div class="rep-kpi"><label>CSI %</label><strong>${b.summary.persentase_csi}% ${delta(b.summary.persentase_csi, cmp.summary.persentase_csi)}</strong></div>
+        <div class="rep-kpi"><label>Responden</label><strong>${b.summary.total_responden} ${delta(b.summary.total_responden, cmp.summary.total_responden)}</strong></div>
+        <div class="rep-kpi"><label>Gap</label><strong>${b.summary.gap_skor} ${delta(b.summary.gap_skor, cmp.summary.gap_skor)}</strong></div>
+      </div></div>`;
+  }
+  qs('#rep_preview').innerHTML = `
+    <div class="card">
+      <h2>${escapeHtml(b.period.nama_periode || b.period.id_periode)}</h2>
+      <p class="muted">${escapeHtml(b.survey.judul_survey || '-')} • ${escapeHtml(b.survey.subjudul_survey || '')}</p>
+      <div class="rep-kpi-grid">
+        <div class="rep-kpi"><label>Total Responden</label><strong>${s.total_responden}</strong></div>
+        <div class="rep-kpi"><label>Rata-rata Skor</label><strong>${s.rata_rata_skor}</strong></div>
+        <div class="rep-kpi"><label>CSI</label><strong>${s.persentase_csi}%</strong></div>
+        <div class="rep-kpi"><label>Status Target</label><strong>${statusBadge(s.status_target)}</strong></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <span class="pill-soft">Target skor: ${s.sasaran_skor}</span>
+        <span class="pill-soft">Gap: ${s.gap_skor}</span>
+        <span class="pill-soft">Kategori: ${escapeHtml(s.kategori_csi)}</span>
+        <span class="pill-soft">Unit di bawah target: ${unitBelow}</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>5 Pertanyaan Skor Terendah (Tindak Lanjut)</h2>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Kode</th><th>Section</th><th>Pertanyaan</th><th style="text-align:right">Rata-rata</th><th style="text-align:right">Gap</th></tr></thead><tbody>
+      ${low.map(q=>`<tr><td><code>${escapeHtml(q.kode_pertanyaan || q.id_dimensi)}</code></td><td>${escapeHtml(q.nama_section_snapshot || '-')}</td><td style="max-width:420px">${escapeHtml(String(q.nama_dimensi).slice(0,150))}</td><td style="text-align:right"><strong>${q.rata_rata_skor}</strong></td><td style="text-align:right">${statusBadge(q.status_target)} ${q.gap_skor}</td></tr>`).join('') || '<tr><td colspan="5">Belum ada data.</td></tr>'}
+      </tbody></table></div>
+    </div>
+    ${cmpHtml}
+  `;
+}
+
+/* ---- util format ---- */
+function repSafe_(v){ return (v===undefined||v===null) ? '' : v; }
+function repDate_(){ const d=new Date(); const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+async function ensureLib_(name){
+  const g = window[name];
+  if(g) return g;
+  for(let i=0;i<60;i++){ if(window[name]) return window[name]; await new Promise(r=>setTimeout(r,100)); }
+  throw new Error('Library ' + name + ' belum siap. Cek koneksi internet, lalu coba lagi.');
+}
+
+/* ---- Excel ---- */
+async function downloadReportExcel(){
+  const b = REPORT_STATE.bundle; if(!b) return;
+  const btn = qs('#btnDlXlsx'); btn.disabled = true; const orig = btn.querySelector('.rep-dl-text strong').textContent;
+  btn.querySelector('.rep-dl-text strong').textContent = 'Menyusun Excel…';
+  try{
+    const XLSX = await ensureLib_('XLSX');
+    const wb = XLSX.utils.book_new();
+    const periodLabel = b.period.nama_periode || b.period.id_periode;
+    // 1. Ringkasan
+    const s = b.summary;
+    const ring = [
+      ['LAPORAN CUSTOMER SATISFACTION INDEX'],
+      [b.survey.judul_survey || '-'],
+      [b.survey.subjudul_survey || ''],
+      [],
+      ['Periode', periodLabel],
+      ['ID Periode', b.period.id_periode],
+      ['Survei', b.survey.nama_survey || b.survey.id_survey],
+      ['Tanggal Mulai', String(b.period.tanggal_mulai || '').slice(0,10)],
+      ['Tanggal Selesai', String(b.period.tanggal_selesai || '').slice(0,10)],
+      ['Dibuat', new Date().toLocaleString('id-ID')],
+      [],
+      ['RINGKASAN'],
+      ['Total Responden', s.total_responden],
+      ['Rata-rata Skor', s.rata_rata_skor],
+      ['Sasaran Skor', s.sasaran_skor],
+      ['Gap Skor', s.gap_skor],
+      ['Status Target', s.status_target],
+      ['CSI %', s.persentase_csi + '%'],
+      ['Kategori CSI', s.kategori_csi],
+    ];
+    const ws1 = XLSX.utils.aoa_to_sheet(ring);
+    ws1['!cols'] = [{wch:30},{wch:50}];
+    XLSX.utils.book_append_sheet(wb, ws1, 'Ringkasan');
+
+    // 2. Per Section
+    const sec = [['ID Section','Nama Section','Jumlah Jawaban','Total Skor','Rata-rata','Sasaran','Gap','Status Target']];
+    (b.sectionSummary||[]).forEach(x=>sec.push([x.id_dimensi,x.nama_dimensi,x.jumlah_jawaban_skala,x.total_skor,x.rata_rata_skor,x.sasaran_skor,x.gap_skor,x.status_target]));
+    const ws2 = XLSX.utils.aoa_to_sheet(sec); ws2['!cols']=[{wch:12},{wch:40},{wch:16},{wch:12},{wch:12},{wch:10},{wch:10},{wch:16}];
+    XLSX.utils.book_append_sheet(wb, ws2, 'Per Section');
+
+    // 3. Per Unit
+    const un = [['ID Unit','Kode','Nama Unit','Kategori','Target Responden','Mengisi','Belum','Progress %','Rata-rata Skor','CSI %','Status Responden']];
+    (b.unitSummary||[]).forEach(x=>un.push([x.id_unit,x.kode_unit,x.nama_unit,x.kategori_unit,x.target_responden,x.jumlah_mengisi,x.jumlah_belum,x.progress_persen,x.rata_rata_skor,x.persentase_csi,x.status_responden]));
+    const ws3 = XLSX.utils.aoa_to_sheet(un); ws3['!cols']=[{wch:12},{wch:10},{wch:35},{wch:18},{wch:12},{wch:10},{wch:10},{wch:12},{wch:14},{wch:10},{wch:18}];
+    XLSX.utils.book_append_sheet(wb, ws3, 'Per Unit');
+
+    // 4. Per Pertanyaan
+    const pq = [['ID Pertanyaan','Kode','Section','Pertanyaan','Jumlah Jawaban','Total Skor','Rata-rata','Sasaran','Gap','Status Target']];
+    (b.questionSummary||[]).forEach(x=>pq.push([x.id_dimensi,x.kode_pertanyaan,x.nama_section_snapshot,x.nama_dimensi,x.jumlah_jawaban_skala,x.total_skor,x.rata_rata_skor,x.sasaran_skor,x.gap_skor,x.status_target]));
+    const ws4 = XLSX.utils.aoa_to_sheet(pq); ws4['!cols']=[{wch:14},{wch:10},{wch:30},{wch:70},{wch:16},{wch:12},{wch:12},{wch:10},{wch:10},{wch:16}];
+    XLSX.utils.book_append_sheet(wb, ws4, 'Per Pertanyaan');
+
+    // 5. Detail Responden
+    const hdr = ['No','Response ID','No Referensi','Tanggal','Nama','Jabatan','Unit','Rata-rata','CSI %','Status Target'];
+    const details = b.detailsByResponse || {};
+    const qOrder = (b.questionSummary||[]).map(q=>({id:q.id_dimensi,label:(q.kode_pertanyaan||q.id_dimensi)+' - '+String(q.nama_dimensi||'').slice(0,60)}));
+    qOrder.forEach(q=>hdr.push(q.label));
+    hdr.push('Komentar');
+    const det = [hdr];
+    (b.responses||[]).forEach((r,i)=>{
+      const row = [i+1,r.response_id,r.no_referensi,String(r.timestamp||'').slice(0,19),r.nama_lengkap,r.nama_jabatan_snapshot,r.nama_unit_snapshot,r.rata_rata_skor,r.persentase_csi,r.status_target];
+      const ds = details[r.response_id] || [];
+      const map = {}; ds.forEach(d=>{ map[String(d.id_pertanyaan)] = d; });
+      const texts = [];
+      qOrder.forEach(q=>{ const d = map[String(q.id)]; row.push(d ? (d.jawaban_skala!==''? d.jawaban_skala : (d.jawaban_text||'')) : ''); });
+      ds.forEach(d=>{ if(String(d.tipe_pertanyaan).toLowerCase()!=='scale' && d.jawaban_text) texts.push((d.teks_pertanyaan_snapshot||'').slice(0,60)+': '+d.jawaban_text); });
+      row.push(texts.join(' | '));
+      det.push(row);
+    });
+    const ws5 = XLSX.utils.aoa_to_sheet(det);
+    const widths = [{wch:5},{wch:14},{wch:18},{wch:19},{wch:28},{wch:22},{wch:22},{wch:10},{wch:8},{wch:14}];
+    qOrder.forEach(()=>widths.push({wch:12}));
+    widths.push({wch:60});
+    ws5['!cols'] = widths; ws5['!freeze'] = {xSplit:0,ySplit:1};
+    XLSX.utils.book_append_sheet(wb, ws5, 'Detail Responden');
+
+    const fname = `Laporan CSI ${periodLabel} ${repDate_()}.xlsx`.replace(/[\\/:*?"<>|]/g,'_');
+    XLSX.writeFile(wb, fname);
+  }catch(err){
+    alert('Gagal membuat Excel: ' + (err.message || String(err)));
+  }finally{
+    btn.disabled = false; btn.querySelector('.rep-dl-text strong').textContent = orig;
+  }
+}
+
+/* ---- PPT ---- */
+async function downloadReportPPT(){
+  const b = REPORT_STATE.bundle; if(!b) return;
+  const btn = qs('#btnDlPptx'); btn.disabled = true; const orig = btn.querySelector('.rep-dl-text strong').textContent;
+  btn.querySelector('.rep-dl-text strong').textContent = 'Menyusun PPT…';
+  try{
+    const PptxGen = await ensureLib_('PptxGenJS');
+    const pres = new PptxGen();
+    pres.layout = 'LAYOUT_WIDE'; // 13.33 x 7.5
+    pres.title = 'Laporan CSI ' + (b.period.nama_periode || b.period.id_periode);
+    const BRAND = '009FE3', ACCENT = '39B54A', NAVY = '0B2F6B', INK = '0F172A', GRAY = '64748B', LINE = 'E2E8F0', OK='10B981', WARN='F59E0B', DANGER='EF4444';
+    const periodLabel = b.period.nama_periode || b.period.id_periode;
+    const logoDataUri = (window.LOGO_DATA_URI) || '';
+
+    // Master slide (footer)
+    pres.defineSlideMaster({
+      title:'CSI_MASTER',
+      background:{color:'FFFFFF'},
+      objects:[
+        { rect:{ x:0, y:7.22, w:13.33, h:0.28, fill:{color:NAVY} } },
+        { text:{ text:'PT Wijaya Karya Beton Tbk — EQHSE Division', options:{ x:0.4, y:7.26, w:7, h:0.22, fontSize:9, color:'FFFFFF', fontFace:'Calibri' } } },
+        { text:{ text:'Solution and Trust', options:{ x:9.6, y:7.26, w:3.3, h:0.22, fontSize:9, color:'FFFFFF', align:'right', fontFace:'Calibri' } } },
+      ]
+    });
+
+    const addLogos = (slide, y=0.3) => {
+      if(logoDataUri){
+        try{ slide.addImage({ data: logoDataUri, x:0.4, y:y, w:1.2, h:0.6, sizing:{type:'contain', w:1.2, h:0.6} }); }catch(e){}
+      }
+    };
+
+    // Slide 1: COVER
+    const s1 = pres.addSlide({masterName:'CSI_MASTER'});
+    s1.background = { color: NAVY };
+    s1.addShape('rect', { x:0, y:0, w:13.33, h:7.5, fill:{type:'solid', color:NAVY} });
+    s1.addShape('ellipse', { x:9.5, y:-2, w:6, h:6, fill:{color:BRAND}, line:{color:BRAND}, transparency:70 });
+    s1.addShape('ellipse', { x:-2, y:5.5, w:5, h:5, fill:{color:ACCENT}, line:{color:ACCENT}, transparency:80 });
+    if(logoDataUri){ try{ s1.addImage({ data: logoDataUri, x:0.5, y:0.4, w:1.8, h:0.9, sizing:{type:'contain', w:1.8, h:0.9} }); }catch(e){} }
+    s1.addText('LAPORAN EVALUASI', { x:0.6, y:2.2, w:12, h:0.5, fontSize:22, color:'FFFFFF', fontFace:'Calibri', bold:false, charSpacing:8 });
+    s1.addText('Customer Satisfaction Index', { x:0.6, y:2.7, w:12, h:1.1, fontSize:48, color:'FFFFFF', fontFace:'Calibri', bold:true });
+    s1.addText(b.survey.subjudul_survey || 'EQHSE Division', { x:0.6, y:3.9, w:12, h:0.5, fontSize:20, color:BRAND, fontFace:'Calibri', bold:true });
+    s1.addShape('rect', { x:0.6, y:4.7, w:0.6, h:0.08, fill:{color:ACCENT}, line:{color:ACCENT} });
+    s1.addText(periodLabel, { x:0.6, y:4.85, w:12, h:0.4, fontSize:18, color:'FFFFFF', fontFace:'Calibri' });
+    s1.addText('Dibuat: ' + new Date().toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'}), { x:0.6, y:5.3, w:12, h:0.35, fontSize:13, color:'BFDBFE', fontFace:'Calibri' });
+
+    // Slide 2: RINGKASAN
+    const s2 = pres.addSlide({masterName:'CSI_MASTER'});
+    addLogos(s2);
+    s2.addText('Ringkasan Eksekutif', { x:0.4, y:1.05, w:12, h:0.5, fontSize:24, bold:true, color:INK, fontFace:'Calibri' });
+    s2.addShape('rect', { x:0.4, y:1.5, w:0.5, h:0.05, fill:{color:BRAND}, line:{color:BRAND} });
+    s2.addText(periodLabel, { x:0.4, y:1.6, w:12, h:0.3, fontSize:13, color:GRAY, fontFace:'Calibri' });
+    const s = b.summary;
+    const kpis = [
+      {label:'Total Responden', value:String(s.total_responden), sub:''},
+      {label:'Rata-rata Skor', value:String(s.rata_rata_skor), sub:'skala 1 - 5'},
+      {label:'CSI', value:s.persentase_csi+'%', sub:s.kategori_csi},
+      {label:'Status Target', value:String(s.status_target).toUpperCase(), sub:'target ' + s.sasaran_skor},
+    ];
+    const kpiColors = [BRAND, ACCENT, NAVY, s.status_target === 'tercapai' ? OK : DANGER];
+    kpis.forEach((k,i)=>{
+      const x = 0.4 + i*3.15;
+      s2.addShape('rect', { x, y:2.2, w:3.0, h:1.5, fill:{color:'FFFFFF'}, line:{color:LINE, width:1} });
+      s2.addShape('rect', { x, y:2.2, w:3.0, h:0.08, fill:{color:kpiColors[i]}, line:{color:kpiColors[i]} });
+      s2.addText(k.label.toUpperCase(), { x:x+0.15, y:2.4, w:2.7, h:0.3, fontSize:10, color:GRAY, bold:true, fontFace:'Calibri', charSpacing:2 });
+      s2.addText(k.value, { x:x+0.15, y:2.75, w:2.7, h:0.6, fontSize:30, color:INK, bold:true, fontFace:'Calibri' });
+      if(k.sub) s2.addText(k.sub, { x:x+0.15, y:3.35, w:2.7, h:0.3, fontSize:11, color:GRAY, fontFace:'Calibri' });
+    });
+    // Narrative
+    const unitBelow = (b.unitSummary||[]).filter(u=>Number(u.rata_rata_skor||0) < Number(s.sasaran_skor||0) && Number(u.jumlah_mengisi||0) > 0).length;
+    const unitTotal = (b.unitSummary||[]).filter(u=>Number(u.jumlah_mengisi||0) > 0).length;
+    const nar = `Survei diikuti ${s.total_responden} responden dengan rata-rata skor ${s.rata_rata_skor} (CSI ${s.persentase_csi}%, kategori ${s.kategori_csi}). Target skor periode ini adalah ${s.sasaran_skor}, sehingga gap ${s.gap_skor} dan status ${s.status_target}. Dari ${unitTotal} unit yang berpartisipasi, ${unitBelow} unit berada di bawah target.`;
+    s2.addShape('rect', { x:0.4, y:4.1, w:12.5, h:1.6, fill:{color:'F8FAFC'}, line:{color:LINE, width:1} });
+    s2.addText('Narasi', { x:0.6, y:4.2, w:12, h:0.3, fontSize:10, color:BRAND, bold:true, fontFace:'Calibri', charSpacing:2 });
+    s2.addText(nar, { x:0.6, y:4.5, w:12.1, h:1.15, fontSize:14, color:INK, fontFace:'Calibri', valign:'top' });
+
+    // Slide 3: Section chart
+    const s3 = pres.addSlide({masterName:'CSI_MASTER'});
+    addLogos(s3);
+    s3.addText('Rata-rata Skor per Section', { x:0.4, y:1.05, w:12, h:0.5, fontSize:24, bold:true, color:INK, fontFace:'Calibri' });
+    s3.addShape('rect', { x:0.4, y:1.5, w:0.5, h:0.05, fill:{color:BRAND}, line:{color:BRAND} });
+    const sec = (b.sectionSummary || []).slice();
+    const secLabels = sec.map(x=>String(x.nama_dimensi||'').slice(0,40));
+    const secData = [{ name:'Rata-rata', labels:secLabels, values:sec.map(x=>Number(x.rata_rata_skor||0)) }];
+    s3.addChart(pres.ChartType.bar, secData, {
+      x:0.4, y:1.85, w:8.3, h:4.8, barDir:'bar', chartColors:[BRAND],
+      catAxisLabelFontSize:11, valAxisMinVal:0, valAxisMaxVal:5, valAxisMajorUnit:1,
+      showValue:true, dataLabelFontSize:11, dataLabelColor:INK, dataLabelPosition:'outEnd',
+      showLegend:false, showTitle:false
+    });
+    // Target line note
+    s3.addShape('rect', { x:9.0, y:1.85, w:3.9, h:1.1, fill:{color:'EFF6FF'}, line:{color:'BFDBFE'} });
+    s3.addText('Target Skor', { x:9.15, y:1.95, w:3.6, h:0.3, fontSize:10, color:'1D4ED8', bold:true, fontFace:'Calibri' });
+    s3.addText(String(s.sasaran_skor), { x:9.15, y:2.25, w:3.6, h:0.6, fontSize:34, color:'1D4ED8', bold:true, fontFace:'Calibri' });
+    // Table ringkas
+    const secTblRows = [[{text:'Section',options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11}},{text:'Rata-rata',options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11,align:'right'}},{text:'Gap',options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11,align:'right'}},{text:'Status',options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11,align:'center'}}]];
+    sec.forEach((x,i)=>{
+      const fill = i%2===0 ? 'FFFFFF' : 'F8FAFC';
+      secTblRows.push([
+        {text:String(x.nama_dimensi||'').slice(0,40), options:{fontSize:11, fill, color:INK}},
+        {text:String(x.rata_rata_skor), options:{fontSize:11, fill, color:INK, align:'right', bold:true}},
+        {text:String(x.gap_skor), options:{fontSize:11, fill, color: Number(x.gap_skor)>=0 ? OK : DANGER, align:'right'}},
+        {text:String(x.status_target).toUpperCase(), options:{fontSize:10, fill, color: x.status_target==='tercapai'?OK:DANGER, align:'center', bold:true}}
+      ]);
+    });
+    s3.addTable(secTblRows, { x:9.0, y:3.1, w:3.9, colW:[1.9,0.7,0.6,0.7], border:{type:'solid', pt:0.5, color:LINE} });
+
+    // Slide 4: Unit chart
+    const s4 = pres.addSlide({masterName:'CSI_MASTER'});
+    addLogos(s4);
+    s4.addText('Rata-rata Skor per Unit Kerja', { x:0.4, y:1.05, w:12, h:0.5, fontSize:24, bold:true, color:INK, fontFace:'Calibri' });
+    s4.addShape('rect', { x:0.4, y:1.5, w:0.5, h:0.05, fill:{color:BRAND}, line:{color:BRAND} });
+    const units = (b.unitSummary || []).filter(u=>Number(u.jumlah_mengisi||0) > 0).slice().sort((a,b)=>Number(b.rata_rata_skor||0)-Number(a.rata_rata_skor||0));
+    const unitShown = units.slice(0, 15);
+    const unitData = [{ name:'Rata-rata', labels:unitShown.map(u=>String(u.nama_unit||'').slice(0,30)), values:unitShown.map(u=>Number(u.rata_rata_skor||0)) }];
+    s4.addChart(pres.ChartType.bar, unitData, {
+      x:0.4, y:1.85, w:12.5, h:4.9, barDir:'bar', chartColors:[ACCENT],
+      catAxisLabelFontSize:10, valAxisMinVal:0, valAxisMaxVal:5, valAxisMajorUnit:1,
+      showValue:true, dataLabelFontSize:10, dataLabelColor:INK, dataLabelPosition:'outEnd',
+      showLegend:false, showTitle:false
+    });
+    if(units.length > 15){ s4.addText(`+ ${units.length-15} unit lainnya di lampiran Excel`, { x:0.4, y:6.85, w:12, h:0.3, fontSize:10, color:GRAY, italic:true, fontFace:'Calibri' }); }
+
+    // Slide 5: Lowest questions (tindak lanjut)
+    const s5 = pres.addSlide({masterName:'CSI_MASTER'});
+    addLogos(s5);
+    s5.addText('Pertanyaan Skor Terendah — Fokus Tindak Lanjut', { x:0.4, y:1.05, w:12.5, h:0.5, fontSize:22, bold:true, color:INK, fontFace:'Calibri' });
+    s5.addShape('rect', { x:0.4, y:1.5, w:0.5, h:0.05, fill:{color:DANGER}, line:{color:DANGER} });
+    s5.addText('Prioritas perbaikan untuk siklus berikutnya (ISO 9001 klausul 9.1.2)', { x:0.4, y:1.6, w:12.5, h:0.3, fontSize:12, color:GRAY, fontFace:'Calibri', italic:true });
+    const low = (b.questionSummary || []).slice().sort((a,b)=>Number(a.rata_rata_skor||0)-Number(b.rata_rata_skor||0)).slice(0,5);
+    const lowRows = [[
+      {text:'No', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11, align:'center'}},
+      {text:'Kode', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11}},
+      {text:'Pertanyaan', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11}},
+      {text:'Section', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11}},
+      {text:'Rata-rata', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11, align:'right'}},
+      {text:'Gap', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11, align:'right'}}
+    ]];
+    low.forEach((q,i)=>{
+      const fill = i%2===0 ? 'FFFFFF' : 'FEF2F2';
+      lowRows.push([
+        {text:String(i+1), options:{fontSize:11, fill, align:'center', bold:true, color:DANGER}},
+        {text:String(q.kode_pertanyaan || q.id_dimensi), options:{fontSize:11, fill, color:INK, bold:true}},
+        {text:String(q.nama_dimensi||'').slice(0,200), options:{fontSize:10.5, fill, color:INK}},
+        {text:String(q.nama_section_snapshot||'-').slice(0,30), options:{fontSize:10, fill, color:GRAY}},
+        {text:String(q.rata_rata_skor), options:{fontSize:11, fill, color:DANGER, bold:true, align:'right'}},
+        {text:String(q.gap_skor), options:{fontSize:11, fill, color:DANGER, align:'right'}}
+      ]);
+    });
+    s5.addTable(lowRows, { x:0.4, y:2.1, w:12.5, colW:[0.5,1.0,6.6,2.4,1.1,0.9], border:{type:'solid', pt:0.5, color:LINE} });
+
+    // Slide 6: Unit below target
+    const s6 = pres.addSlide({masterName:'CSI_MASTER'});
+    addLogos(s6);
+    s6.addText('Unit di Bawah Target', { x:0.4, y:1.05, w:12.5, h:0.5, fontSize:24, bold:true, color:INK, fontFace:'Calibri' });
+    s6.addShape('rect', { x:0.4, y:1.5, w:0.5, h:0.05, fill:{color:WARN}, line:{color:WARN} });
+    const ut = (b.unitSummary || []).filter(u=>Number(u.jumlah_mengisi||0) > 0 && Number(u.rata_rata_skor||0) < Number(s.sasaran_skor||0)).slice().sort((a,b)=>Number(a.rata_rata_skor||0)-Number(b.rata_rata_skor||0));
+    if(ut.length === 0){
+      s6.addShape('rect', { x:0.4, y:2.2, w:12.5, h:4, fill:{color:'ECFDF5'}, line:{color:'A7F3D0'} });
+      s6.addText('✓ Semua unit di atas atau sama dengan target skor.', { x:0.4, y:3.5, w:12.5, h:1, fontSize:22, color:OK, bold:true, align:'center', fontFace:'Calibri' });
+    } else {
+      const utRows = [[
+        {text:'Unit Kerja', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11}},
+        {text:'Responden', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11, align:'right'}},
+        {text:'Target', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11, align:'right'}},
+        {text:'Progress', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11, align:'right'}},
+        {text:'Rata-rata', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11, align:'right'}},
+        {text:'Gap', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11, align:'right'}}
+      ]];
+      ut.slice(0,12).forEach((u,i)=>{
+        const fill = i%2===0 ? 'FFFFFF' : 'F8FAFC';
+        const gap = Number(u.rata_rata_skor||0) - Number(s.sasaran_skor||0);
+        utRows.push([
+          {text:String(u.nama_unit||u.id_unit), options:{fontSize:11, fill, color:INK, bold:true}},
+          {text:String(u.jumlah_mengisi), options:{fontSize:11, fill, align:'right', color:INK}},
+          {text:String(u.target_responden), options:{fontSize:11, fill, align:'right', color:INK}},
+          {text:u.progress_persen+'%', options:{fontSize:11, fill, align:'right', color: Number(u.progress_persen)>=100?OK:WARN, bold:true}},
+          {text:String(u.rata_rata_skor), options:{fontSize:11, fill, align:'right', color:DANGER, bold:true}},
+          {text:gap.toFixed(2), options:{fontSize:11, fill, align:'right', color:DANGER}}
+        ]);
+      });
+      s6.addTable(utRows, { x:0.4, y:1.95, w:12.5, colW:[4.9,1.4,1.4,1.5,1.5,1.8], border:{type:'solid', pt:0.5, color:LINE} });
+      if(ut.length > 12) s6.addText(`+ ${ut.length-12} unit lainnya`, { x:0.4, y:6.85, w:12, h:0.3, fontSize:10, color:GRAY, italic:true, fontFace:'Calibri' });
+    }
+
+    // Slide 7: Perbandingan (opsional)
+    const cmp = REPORT_STATE.compare;
+    if(cmp){
+      const s7 = pres.addSlide({masterName:'CSI_MASTER'});
+      addLogos(s7);
+      s7.addText('Perbandingan Antar Periode', { x:0.4, y:1.05, w:12.5, h:0.5, fontSize:24, bold:true, color:INK, fontFace:'Calibri' });
+      s7.addShape('rect', { x:0.4, y:1.5, w:0.5, h:0.05, fill:{color:BRAND}, line:{color:BRAND} });
+      s7.addText(`${cmp.period.nama_periode || cmp.period.id_periode}  →  ${periodLabel}`, { x:0.4, y:1.6, w:12.5, h:0.3, fontSize:13, color:GRAY, fontFace:'Calibri' });
+      // Chart: 4 metrik comparison
+      const metrics = ['Total Responden','Rata-rata Skor','CSI %','Gap Skor'];
+      const prev = [cmp.summary.total_responden, cmp.summary.rata_rata_skor, cmp.summary.persentase_csi, cmp.summary.gap_skor].map(Number);
+      const cur = [s.total_responden, s.rata_rata_skor, s.persentase_csi, s.gap_skor].map(Number);
+      // Normalisasi per metrik agar bisa dibandingkan di satu chart tidak praktis; pakai 2 chart terpisah
+      // Chart 1: rata-rata & CSI/10 (skala 1-10)
+      const d1 = [
+        { name: cmp.period.id_periode, labels:['Rata-rata','CSI (/10)'], values:[prev[1], prev[2]/10] },
+        { name: b.period.id_periode, labels:['Rata-rata','CSI (/10)'], values:[cur[1], cur[2]/10] }
+      ];
+      s7.addChart(pres.ChartType.bar, d1, { x:0.4, y:1.95, w:6.3, h:3.8, barDir:'col', chartColors:[GRAY, BRAND],
+        valAxisMinVal:0, valAxisMaxVal:10, showLegend:true, legendPos:'b', showTitle:true, title:'Rata-rata & CSI', titleFontSize:13,
+        showValue:true, dataLabelFontSize:9, catAxisLabelFontSize:11 });
+      // Chart 2: responden
+      const d2 = [
+        { name:'Responden', labels:[cmp.period.id_periode, b.period.id_periode], values:[prev[0], cur[0]] }
+      ];
+      s7.addChart(pres.ChartType.bar, d2, { x:6.9, y:1.95, w:6.0, h:3.8, barDir:'col', chartColors:[ACCENT],
+        showLegend:false, showTitle:true, title:'Total Responden', titleFontSize:13,
+        showValue:true, dataLabelFontSize:11, catAxisLabelFontSize:11 });
+      // Delta table
+      const deltaRows = [[
+        {text:'Metrik', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11}},
+        {text:cmp.period.id_periode, options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11,align:'right'}},
+        {text:b.period.id_periode, options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11,align:'right'}},
+        {text:'Perubahan', options:{bold:true,fill:NAVY,color:'FFFFFF',fontSize:11,align:'right'}}
+      ]];
+      metrics.forEach((m,i)=>{
+        const d = cur[i] - prev[i];
+        const positive = i===3 ? d>=0 : d>=0; // untuk gap, naik berarti positif
+        const fill = i%2===0 ? 'FFFFFF' : 'F8FAFC';
+        deltaRows.push([
+          {text:m, options:{fontSize:11, fill, color:INK, bold:true}},
+          {text:String(prev[i]), options:{fontSize:11, fill, align:'right', color:INK}},
+          {text:String(cur[i]), options:{fontSize:11, fill, align:'right', color:INK, bold:true}},
+          {text:(d>=0?'+':'')+d.toFixed(2), options:{fontSize:11, fill, align:'right', color: positive?OK:DANGER, bold:true}}
+        ]);
+      });
+      s7.addTable(deltaRows, { x:0.4, y:5.9, w:12.5, colW:[4.5,2.6,2.6,2.8], border:{type:'solid', pt:0.5, color:LINE} });
+    }
+
+    // Slide akhir: Closing
+    const sE = pres.addSlide({masterName:'CSI_MASTER'});
+    sE.background = { color: NAVY };
+    sE.addShape('ellipse', { x:-3, y:-2, w:9, h:9, fill:{color:BRAND}, line:{color:BRAND}, transparency:85 });
+    sE.addText('Terima kasih', { x:0.6, y:2.5, w:12, h:1.2, fontSize:60, color:'FFFFFF', bold:true, fontFace:'Calibri' });
+    sE.addText('Solution and Trust', { x:0.6, y:3.7, w:12, h:0.5, fontSize:20, color:ACCENT, bold:true, fontFace:'Calibri' });
+    sE.addShape('rect', { x:0.6, y:4.4, w:0.5, h:0.05, fill:{color:ACCENT}, line:{color:ACCENT} });
+    sE.addText('PT Wijaya Karya Beton Tbk — EQHSE Division', { x:0.6, y:4.55, w:12, h:0.4, fontSize:14, color:'BFDBFE', fontFace:'Calibri' });
+    sE.addText('www.wika-beton.co.id', { x:0.6, y:4.95, w:12, h:0.4, fontSize:12, color:'94A3B8', fontFace:'Calibri' });
+
+    const fname = `Laporan CSI ${periodLabel} ${repDate_()}.pptx`.replace(/[\\/:*?"<>|]/g,'_');
+    await pres.writeFile({ fileName: fname });
+  }catch(err){
+    alert('Gagal membuat PPT: ' + (err.message || String(err)));
+  }finally{
+    btn.disabled = false; btn.querySelector('.rep-dl-text strong').textContent = orig;
+  }
+}
+
+async function initAdmin(){
+  try{
+    if(!getToken()){
+      renderAdminMessage('Sesi admin belum aktif', 'Silakan login terlebih dahulu untuk membuka dashboard admin.');
+      return;
+    }
+    qs('#content').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div><strong>Memeriksa sesi admin...</strong><br><span class="muted">Menyiapkan dashboard.</span></div></div>`;
+    const session = await runServer('checkSession', [getToken()]);
+    if(!session.success){
+      clearToken();
+      renderAdminMessage('Sesi berakhir', 'Session admin tidak valid atau sudah habis. Silakan login ulang.');
+      return;
+    }
+    ADMIN = session.admin;
+    qs('#adminInfo').textContent = `${ADMIN.nama_admin} • ${ADMIN.role}`;
+    applyRoleVisibility();
+    prefetchPublicFormData();
+    runServer('ping').then(p=>{ if(p && p.success) LIVE_LAST = p.resp + '|' + p.master; }).catch(()=>{});
+    await loadDashboard();
+    startAdminLiveWatch();
+  }catch(err){
+    renderAdminMessage('Gagal memuat admin', err.message || String(err), 'Coba Login Ulang', 'goLogin()');
+  }
+}
+
+/* PATCH 10 (Tahap 4) — ROLE & AKSES (frontend)
+ * Pembatasan di sini murni untuk kenyamanan tampilan (sembunyikan menu
+ * yang memang tidak boleh diakses role tsb). Penjaga SEBENARNYA ada di
+ * backend (requireRole_ di setiap fungsi terkait) — jadi meskipun ada
+ * yang mencoba memanggil fungsi lewat console browser, backend tetap
+ * menolak sesuai role. */
+const PAGE_ROLE_REQUIREMENTS = {
+  publication: ['super admin', 'admin'],
+  laporan: ['super admin', 'admin'],
+  setup: ['super admin'],
+  roles: ['super admin']
+  // dashboard, monitoring, password: sengaja tidak ada di sini = terbuka untuk semua role
+};
+// PATCH 10 (fix "menu Super Admin hilang"): akun lama bisa saja punya
+// nilai role dengan format berbeda (mis. "super_admin" bukan "Super
+// Admin"). Diklasifikasikan lewat kata kunci, persis sama seperti
+// classifyRoleTier_() di backend, supaya kedua sisi selalu sepakat.
+function classifyRoleTierClient_(value){
+  const norm = String(value || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+  if(norm.indexOf('super') >= 0) return 'super admin';
+  if(norm.indexOf('admin') >= 0) return 'admin';
+  return 'user';
+}
+function canAccessPage(page){
+  const req = PAGE_ROLE_REQUIREMENTS[page];
+  if(!req) return true;
+  return req.indexOf(classifyRoleTierClient_(ADMIN && ADMIN.role)) >= 0;
+}
+function applyRoleVisibility(){
+  Object.keys(PAGE_ROLE_REQUIREMENTS).forEach(function(page){
+    const btn = qs('.nav button[data-page="' + page + '"]');
+    if(btn) btn.classList.toggle('hidden', !canAccessPage(page));
+  });
+}
+
+
+async function loadDashboard(){
+  qs('#content').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div><strong>Memuat dashboard...</strong><br><span class="muted">Mengambil ringkasan data CSI.</span></div></div>`;
+  try{
+    const [dashboardRes] = await Promise.all([runServer('getDashboardData', [getToken(), '']), refreshLogoAsset()]);
+    DASHBOARD = dashboardRes;
+    if(!DASHBOARD.success){ qs('#content').innerHTML = `<div class="alert danger">${escapeHtml(DASHBOARD.message)}</div>`; return; }
+    setTheme(DASHBOARD.config);
+    qs('#adminBrand').textContent = DASHBOARD.config.appName;
+    renderSidebarBranding(DASHBOARD.config);
+    renderDashboard();
+  }catch(err){
+    qs('#content').innerHTML = `<div class="alert danger">Gagal memuat dashboard: ${escapeHtml(err.message || String(err))}</div>`;
+  }
+}
+
+function toggleSidebar(){
+  const shell = qs('#adminShell');
+  if(!shell) return;
+  shell.classList.toggle('sidebar-compact');
+  shell.classList.remove('sidebar-peek');
+}
+function renderSidebarBranding(config){
+  const el = qs('#sidebarLogo');
+  if(!el) return;
+  const logoSrc = currentLogoSrc(config);
+  if(logoSrc){
+    el.innerHTML = `<img src="${escapeHtml(logoSrc)}" alt="Logo" style="width:100%;height:100%;object-fit:contain;border-radius:12px;background:white;padding:4px">`;
+  } else {
+    el.textContent = 'CSI';
+  }
+}
+function revealSidebarLabel(){
+  const shell = qs('#adminShell');
+  if(!shell || !shell.classList.contains('sidebar-compact')) return;
+  shell.classList.add('sidebar-peek');
+  clearTimeout(window.__sidebarPeekTimer);
+  window.__sidebarPeekTimer = setTimeout(()=>shell.classList.remove('sidebar-peek'), 2200);
+}
+function showPage(page, btn){
+  if(!canAccessPage(page)){
+    qs('#pageTitle').textContent = 'Akses Ditolak';
+    qs('#pageSubtitle').textContent = '';
+    qs('#content').innerHTML = `<div class="empty-state"><h2>Anda tidak memiliki akses</h2><p>Fitur ini tidak tersedia untuk role <strong>${escapeHtml((ADMIN && ADMIN.role) || '-')}</strong>.</p></div>`;
+    return;
+  }
+  qsa('.nav button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  ADMIN_PAGE_NOW = page;
+  revealSidebarLabel();
+  if(page==='dashboard'){ qs('#pageTitle').textContent='Dashboard'; qs('#pageSubtitle').textContent='Ringkasan hasil survey'; loadDashboard(); }
+  if(page==='monitoring'){ qs('#pageTitle').textContent='Monitoring'; qs('#pageSubtitle').textContent='Progress unit kerja dan detail jawaban responden'; loadMonitoring(); }
+  if(page==='publication'){ qs('#pageTitle').textContent='Publikasi Kuisioner'; qs('#pageSubtitle').textContent='Link dan status pengisian'; renderPublication(); }
+  if(page==='setup'){ qs('#pageTitle').textContent='Setup Data'; qs('#pageSubtitle').textContent='Konfigurasi aplikasi dan master data'; loadSetup(); }
+  if(page==='roles'){ qs('#pageTitle').textContent='Role & Akses'; qs('#pageSubtitle').textContent='Kelola akun admin dan hak akses'; loadRoleAkses(); }
+  if(page==='laporan'){ qs('#pageTitle').textContent='Laporan'; qs('#pageSubtitle').textContent='Unduh laporan Excel dan PPT per periode'; loadReportPage(); }
+  if(page==='password'){ qs('#pageTitle').textContent='Ganti Password'; qs('#pageSubtitle').textContent='Ubah password admin'; renderPassword(); }
+}
+
+function renderDashboard(){
+  const s = DASHBOARD.summary;
+  qs('#content').innerHTML = `
+    <div class="grid">
+      <div class="card kpi"><h3>Total Responden</h3><strong>${s.total_responden}</strong></div>
+      <div class="card kpi"><h3>Rata-rata Skor</h3><strong>${s.rata_rata_skor}</strong></div>
+      <div class="card kpi"><h3>Sasaran Skor</h3><strong>${s.sasaran_skor}</strong></div>
+      <div class="card kpi"><h3>Gap Skor</h3><strong>${s.gap_skor}</strong></div>
+      <div class="card kpi"><h3>Status Target</h3><strong>${statusBadge(s.status_target)}</strong></div>
+      <div class="card kpi"><h3>CSI</h3><strong>${s.persentase_csi}%</strong><p class="muted">${escapeHtml(s.kategori_csi)}</p></div>
+    </div>
+    <div class="card"><h2>Rata-rata Skor per Section</h2>${renderBars(DASHBOARD.sectionSummary)}</div>
+    <div class="card"><h2>Jumlah Responden per Unit</h2>${renderUnitBars(DASHBOARD.unitSummary)}</div>
+    <div class="card"><h2>Pertanyaan Skor Terendah</h2>${DASHBOARD.lowestQuestions.map(q=>`<div class="list-item"><strong>${escapeHtml(q.nama_dimensi)}</strong><br><span class="muted">Skor: ${q.rata_rata_skor}</span></div>`).join('') || '<p class="muted">Belum ada data.</p>'}</div>`;
+}
+
+function renderBars(items){
+  if(!items || !items.length) return '<p class="muted">Belum ada data.</p>';
+  return items.map(i=>`<div class="bar-row"><div>${escapeHtml(i.nama_dimensi)}</div><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, Number(i.rata_rata_skor)/5*100)}%"></div></div><strong>${i.rata_rata_skor}</strong></div>`).join('');
+}
+function renderUnitBars(items){
+  if(!items || !items.length) return '<p class="muted">Belum ada data.</p>';
+  const max = Math.max(...items.map(i=>i.jumlah_responden), 1);
+  return items.map(i=>`<div class="bar-row"><div>${escapeHtml(i.nama_dimensi)}</div><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, Number(i.jumlah_responden)/max*100)}%"></div></div><strong>${i.jumlah_responden}</strong></div>`).join('');
+}
+
+async function loadMonitoring(){
+  qs('#content').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div><strong>Memuat monitoring...</strong><br><span class="muted">Mengambil progress unit kerja dan daftar responden.</span></div></div>`;
+  try{
+    const res = await runServer('getMonitoringData', [getToken(), {}]);
+    if(!res.success){ qs('#content').innerHTML = `<div class="alert danger">${escapeHtml(res.message)}</div>`; return; }
+    window.MONITORING_ROWS = res.responses || [];
+    window.UNIT_PROGRESS_ROWS = res.unitProgress || [];
+    window.MONITORING_META = res;
+    const unitOptions = (res.units || []).map(u=>`<option value="${escapeHtml(u.id_unit)}">${escapeHtml(u.nama_unit)}</option>`).join('');
+    const periodOptions = (res.periods || []).map(p=>`<option value="${escapeHtml(p.id_periode)}" ${p.id_periode===res.activePeriodId?'selected':''}>${escapeHtml(p.nama_periode || p.id_periode)}</option>`).join('');
+    qs('#content').innerHTML = `
+      <div class="monitor-section-title"><div><h2>Progress Pengisian per Unit Kerja</h2><p class="muted" style="margin:4px 0 0">Pantau unit yang sudah mengisi, belum mengisi, dan target jumlah responden.</p></div><div class="action-row"><button class="btn btn-light btn-compact" onclick="refreshMonitoring()">Refresh Monitoring</button><button class="btn btn-light btn-compact" onclick="openMonitoringDiagnostics()">Diagnosa Monitoring</button><span class="pill-soft">Periode aktif</span></div></div>
+      <div class="monitor-toolbar">
+        <div><label>Cari Unit Kerja</label><input class="input" id="unitProgressSearch" oninput="renderUnitProgressRows()" placeholder="Cari nama/kode unit..."></div>
+        <div><label>Status Pengisian</label><select id="unitProgressStatus" onchange="renderUnitProgressRows()"><option value="">Semua</option><option value="target_belum_diatur">Target belum diatur</option><option value="belum_terpenuhi">Belum terpenuhi</option><option value="terpenuhi">Terpenuhi</option><option value="belum_ada_responden">Belum ada responden</option></select></div>
+        <div><label>Periode</label><select id="monitorPeriod" onchange="reloadMonitoringByPeriod()">${periodOptions}</select></div>
+      </div>
+      <div id="unitProgressKpis" class="unit-progress-grid"></div>
+      <div class="table-wrap stable"><table class="table"><thead><tr><th>Unit Kerja</th><th>Target Orang</th><th>Sudah Isi</th><th>Belum</th><th>Progress</th><th>Rata-rata</th><th>CSI</th><th>Status</th><th>Simpan Target</th></tr></thead><tbody id="unitProgressRows"></tbody></table></div>
+
+      <div class="monitor-section-title mt"><div><h2>Detail Responden</h2><p class="muted" style="margin:4px 0 0">Filter responden berdasarkan nama, unit kerja, dan status skor.</p></div></div>
+      <div class="monitor-toolbar">
+        <div><label>Cari Nama</label><input class="input" id="searchName" oninput="filterMonitoring()" placeholder="Ketik nama..."></div>
+        <div><label>Unit Kerja</label><select id="filterUnit" onchange="filterMonitoring()"><option value="">Semua Unit</option>${unitOptions}</select></div>
+        <div><label>Status Target Skor</label><select id="filterStatus" onchange="filterMonitoring()"><option value="">Semua</option><option value="tercapai">Tercapai</option><option value="belum_tercapai">Belum Tercapai</option></select></div>
+      </div>
+      <div class="table-wrap stable mt"><table class="table"><thead><tr><th>Nama</th><th>Unit</th><th>Jabatan</th><th>Skor</th><th>Target</th><th>Gap</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="monitorRows"></tbody></table></div>`;
+    renderUnitProgressRows();
+    renderMonitoringRows(window.MONITORING_ROWS);
+  }catch(err){
+    qs('#content').innerHTML = `<div class="alert danger">Gagal memuat monitoring: ${escapeHtml(err.message || String(err))}</div>`;
+  }
+}
+async function reloadMonitoringByPeriod(){
+  const idPeriod = qs('#monitorPeriod') ? qs('#monitorPeriod').value : '';
+  try{
+    const res = await runServer('getMonitoringData', [getToken(), {id_periode:idPeriod}]);
+    if(!res.success){ alert(res.message || 'Gagal memuat periode.'); return; }
+    window.MONITORING_ROWS = res.responses || [];
+    window.UNIT_PROGRESS_ROWS = res.unitProgress || [];
+    window.MONITORING_META = res;
+    renderUnitProgressRows();
+    renderMonitoringRows(window.MONITORING_ROWS);
+    filterMonitoring();
+  }catch(err){ alert('Gagal memuat periode: ' + (err.message || String(err))); }
+}
+
+async function refreshMonitoring(){
+  await reloadMonitoringByPeriod();
+}
+async function openMonitoringDiagnostics(){
+  const idPeriod = qs('#monitorPeriod') ? qs('#monitorPeriod').value : '';
+  try{
+    const res = await runServer('getMonitoringDiagnostics', [getToken(), {id_periode:idPeriod}]);
+    if(!res.success){ alert(res.message || 'Diagnosa gagal.'); return; }
+    const s = res.summary || {};
+    const headers = (res.rawUnitHeaders || []).map(h=>`<span class="pill-soft">${escapeHtml(h)}</span>`).join(' ');
+    const normalized = (res.normalizedUnitHeaders || []).map(h=>`<span class="pill-soft">${escapeHtml(h)}</span>`).join(' ');
+    const missing = (res.missingFromMaster || []).map(u=>`<div class="list-item"><strong>${escapeHtml(u.nama_unit)}</strong><br><span class="muted small">${escapeHtml(u.id_unit)} • ${escapeHtml(u.kategori_unit || '')}</span></div>`).join('') || '<p class="muted">Tidak ada unit response yang hilang dari master.</p>';
+    qs('#modalRoot').innerHTML = `<div class="modal-backdrop" onclick="closeModal(event)"><div class="modal"><h2>Diagnosa Monitoring</h2><p class="muted">Periode: ${escapeHtml(res.id_periode || '')}</p><div class="diagnostic-grid"><div class="diagnostic-item">Unit master<strong>${Number(s.total_unit_master||0)}</strong></div><div class="diagnostic-item">Unit aktif terbaca<strong>${Number(s.unit_aktif_terbaca||0)}</strong></div><div class="diagnostic-item">Response periode ini<strong>${Number(s.response_periode_ini||0)}</strong></div><div class="diagnostic-item">Unit dari response<strong>${Number(s.unit_unik_dari_response||0)}</strong></div><div class="diagnostic-item">Target unit<strong>${Number(s.target_unit_periode_ini||0)}</strong></div><div class="diagnostic-item">Response tanpa master<strong>${Number(s.unit_response_tidak_ada_di_master||0)}</strong></div></div><h3>Header MASTER_UNIT_KERJA</h3><p>${headers || '-'}</p><h3>Header terbaca sistem</h3><p>${normalized || '-'}</p><h3>Unit response yang tidak ditemukan di master</h3>${missing}<button class="btn" onclick="qs('#modalRoot').innerHTML=''">Tutup</button></div></div>`;
+  }catch(err){ alert('Gagal diagnosa monitoring: ' + (err.message || String(err))); }
+}
+
+function filterMonitoring(){
+  const key = (qs('#searchName')?.value || '').toLowerCase();
+  const status = qs('#filterStatus')?.value || '';
+  const unit = qs('#filterUnit')?.value || '';
+  const rows = (window.MONITORING_ROWS||[]).filter(r =>
+    (!key || String(r.nama_lengkap||'').toLowerCase().includes(key)) &&
+    (!status || r.status_target===status) &&
+    (!unit || String(r.id_unit)===String(unit))
+  );
+  renderMonitoringRows(rows);
+}
+function safeDomId(value){ return String(value || '').replace(/[^a-zA-Z0-9_-]/g, '_'); }
+function statusRespondentBadge(status){
+  if(status === 'terpenuhi') return '<span class="badge success">terpenuhi</span>';
+  if(status === 'belum_terpenuhi') return '<span class="badge warning">belum terpenuhi</span>';
+  return '<span class="badge">target belum diatur</span>';
+}
+function renderUnitProgressKpis(rows){
+  const totalUnit = rows.length;
+  const filled = rows.filter(r=>Number(r.jumlah_mengisi||0)>0).length;
+  const complete = rows.filter(r=>r.status_responden==='terpenuhi').length;
+  const targetTotal = rows.reduce((sum,r)=>sum+Number(r.target_responden||0),0);
+  const submittedTotal = rows.reduce((sum,r)=>sum+Number(r.jumlah_mengisi||0),0);
+  const pct = targetTotal ? Math.round(submittedTotal/targetTotal*100) : 0;
+  const el = qs('#unitProgressKpis');
+  if(!el) return;
+  el.innerHTML = `
+    <div class="unit-kpi"><h3>Total Unit</h3><strong>${totalUnit}</strong></div>
+    <div class="unit-kpi"><h3>Unit Sudah Mengisi</h3><strong>${filled}</strong></div>
+    <div class="unit-kpi"><h3>Unit Target Terpenuhi</h3><strong>${complete}</strong></div>
+    <div class="unit-kpi"><h3>Progress Responden</h3><strong>${pct}%</strong><p class="muted small">${submittedTotal} / ${targetTotal || 0} target</p></div>`;
+}
+function renderUnitProgressRows(){
+  const key = (qs('#unitProgressSearch')?.value || '').toLowerCase();
+  const status = qs('#unitProgressStatus')?.value || '';
+  let rows = (window.UNIT_PROGRESS_ROWS || []).filter(r => {
+    const name = String((r.nama_unit||'') + ' ' + (r.kode_unit||'') + ' ' + (r.kategori_unit||'')).toLowerCase();
+    const statusMatch = status === 'belum_ada_responden' ? Number(r.jumlah_mengisi||0) === 0 : (!status || r.status_responden === status);
+    return (!key || name.includes(key)) && statusMatch;
+  });
+  renderUnitProgressKpis(rows);
+  const tbody = qs('#unitProgressRows');
+  if(!tbody) return;
+  tbody.innerHTML = rows.map(r=>{
+    const pct = Math.min(100, Number(r.progress_persen||0));
+    const domId = safeDomId(r.id_unit);
+    return `<tr>
+      <td><strong>${escapeHtml(r.nama_unit)}</strong><br><span class="muted small">${escapeHtml(r.kode_unit || r.kategori_unit || '')}</span></td>
+      <td><input class="target-input" id="unitTarget_${domId}" type="number" min="0" step="1" value="${Number(r.target_responden||0)}"></td>
+      <td><strong>${Number(r.jumlah_mengisi||0)}</strong></td>
+      <td>${Number(r.target_responden||0)>0 ? Number(r.jumlah_belum||0) : '-'}</td>
+      <td class="progress-mini"><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div><span class="small muted">${Number(r.progress_persen||0)}%</span></td>
+      <td>${Number(r.rata_rata_skor||0)}</td>
+      <td>${Number(r.persentase_csi||0)}%</td>
+      <td>${statusRespondentBadge(r.status_responden)}</td>
+      <td><button class="btn btn-light btn-compact" onclick="saveUnitTarget('${escapeHtml(r.id_unit)}')">Simpan</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9">Tidak ada data unit kerja.</td></tr>';
+}
+async function saveUnitTarget(idUnit){
+  const domId = safeDomId(idUnit);
+  const input = qs('#unitTarget_' + domId);
+  if(!input) return;
+  const target = Number(input.value || 0);
+  if(isNaN(target) || target < 0 || Math.floor(target) !== target){ alert('Target responden harus angka bulat minimal 0.'); return; }
+  try{
+    const res = await runServer('saveUnitRespondentTarget', [getToken(), {id_periode: window.MONITORING_META?.activePeriodId || '', id_unit: idUnit, target_responden: target}]);
+    alert(res.message || 'Target tersimpan.');
+    await loadMonitoring();
+  }catch(err){ alert('Gagal menyimpan target unit: ' + (err.message || String(err))); }
+}
+function renderMonitoringRows(rows){
+  qs('#monitorRows').innerHTML = rows.map(r=>`<tr><td>${escapeHtml(r.nama_lengkap)}</td><td>${escapeHtml(r.nama_unit_snapshot)}</td><td>${escapeHtml(r.nama_jabatan_snapshot)}</td><td>${r.rata_rata_skor}</td><td>${r.sasaran_skor_snapshot}</td><td>${r.gap_skor}</td><td>${statusBadge(r.status_target)}</td><td><button class="btn btn-light btn-compact" onclick="openDetail('${escapeHtml(r.response_id)}')">Detail</button></td></tr>`).join('') || '<tr><td colspan="8">Tidak ada data.</td></tr>';
+}
+
+async function openDetail(responseId){
+  try{
+    const res = await runServer('getResponseDetail', [getToken(), responseId]);
+    if(!res.success){ alert(res.message); return; }
+    qs('#modalRoot').innerHTML = `<div class="modal-backdrop" onclick="closeModal(event)"><div class="modal"><h2>${escapeHtml(res.response.nama_lengkap)}</h2><p>${escapeHtml(res.response.nama_unit_snapshot)} • ${escapeHtml(res.response.nama_jabatan_snapshot)}</p><p>Skor ${res.response.rata_rata_skor} | Target ${res.response.sasaran_skor_snapshot} | Gap ${res.response.gap_skor}</p>${res.details.map(d=>`<div class="list-item"><strong>${escapeHtml(d.nama_section_snapshot)}</strong><br>${escapeHtml(d.teks_pertanyaan_snapshot)}<br><span class="muted">Jawaban: ${escapeHtml(d.jawaban_label || d.jawaban_text || '-')}</span></div>`).join('')}<button class="btn" onclick="qs('#modalRoot').innerHTML=''">Tutup</button></div></div>`;
+  }catch(err){
+    alert('Gagal memuat detail: ' + (err.message || String(err)));
+  }
+}
+function closeModal(e){ if(e.target.classList.contains('modal-backdrop')) qs('#modalRoot').innerHTML=''; }
+
+async function renderPublication(){
+  qs('#content').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div><strong>Memuat publikasi...</strong><br><span class="muted">Mengecek status kuisioner.</span></div></div>`;
+  try{
+    const res = await runServer('getPublicationStatus', [getToken()]);
+    const fallbackPeriod = DASHBOARD ? DASHBOARD.period : {};
+    const period = res.success ? (res.period || {}) : fallbackPeriod;
+    const isOpen = !!(res.success && res.isOpen);
+    const url = (res.success && res.link) ? res.link : appUrl('form');
+    qs('#content').innerHTML = `
+      <div class="card pub-status-card">
+        <div class="switch-row">
+          <div><h2>Periode Aktif</h2><p>${escapeHtml(period.nama_periode || '-')}</p>${statusBadge(period.status || '-')}</div>
+          <label class="toggle-switch" title="Aktif/nonaktifkan form kuisioner">
+            <input id="publicationToggle" type="checkbox" ${isOpen ? 'checked' : ''} onchange="toggleQuestionnaireStatus(this)">
+            <span class="toggle-slider"></span>
+            <strong id="publicationToggleText">${isOpen ? 'Kuisioner Aktif' : 'Kuisioner Nonaktif'}</strong>
+          </label>
+        </div>
+        <div id="publicationClosedMsg" class="alert warning ${isOpen ? 'hidden' : ''}">Kuisioner Telah Ditutup Silahkan Hubungi Admin</div>
+      </div>
+      <div class="card"><h2>Link Kuisioner</h2><input class="input" id="pubLinkInput" value="${escapeHtml(url)}" readonly onclick="this.select()"><br><br><button class="btn" onclick="copyPublicationLink()">Copy Link</button> <button class="btn btn-light" onclick="goForm()">Buka Form</button></div>`;
+  }catch(err){
+    qs('#content').innerHTML = `<div class="alert danger">Gagal memuat publikasi: ${escapeHtml(err.message || String(err))}</div>`;
+  }
+}
+async function toggleQuestionnaireStatus(input){
+  const desired = !!input.checked;
+  const old = !desired;
+  input.disabled = true;
+  try{
+    const res = await runServer('setQuestionnaireOpen', [getToken(), desired]);
+    if(!res.success){ alert(res.message || 'Gagal mengubah status kuisioner.'); input.checked = old; return; }
+    clearLocalFormCache();
+    const msg = qs('#publicationClosedMsg');
+    const text = qs('#publicationToggleText');
+    if(text) text.textContent = desired ? 'Kuisioner Aktif' : 'Kuisioner Nonaktif';
+    if(msg) msg.classList.toggle('hidden', desired);
+    alert(res.message || 'Status kuisioner berhasil diubah.');
+    try{ DASHBOARD = await runServer('getDashboardData', [getToken(), '']); }catch(e){}
+  }catch(err){
+    alert('Gagal mengubah status kuisioner: ' + (err.message || String(err)));
+    input.checked = old;
+  }finally{
+    input.disabled = false;
+  }
+}
+function copyPublicationLink(){
+  const val = qs('#pubLinkInput').value;
+  navigator.clipboard.writeText(val).then(()=>alert('Link disalin.')).catch(()=>alert('Gagal menyalin link, silakan salin manual.'));
+}
+
+async function loadSetup(){
+  qs('#content').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div><strong>Memuat setup...</strong><br><span class="muted">Mengambil konfigurasi dan master data.</span></div></div>`;
+  try{
+    SETUP = await runServer('getSetupBundle', [getToken()]);
+    if(!SETUP.success){ qs('#content').innerHTML = `<div class="alert danger">${escapeHtml(SETUP.message)}</div>`; return; }
+    renderSetup();
+  }catch(err){
+    qs('#content').innerHTML = `<div class="alert danger">Gagal memuat setup: ${escapeHtml(err.message || String(err))}</div>`;
+  }
+}
+function activeTargetRow_(){
+  const list = (SETUP && SETUP.targets) || [];
+  const p = DASHBOARD && DASHBOARD.period;
+  if(p){
+    const exact = list.find(t=>String(t.id_periode)===String(p.id_periode) && String(t.id_survey)===String(p.id_survey));
+    if(exact) return exact;
+    const byPeriod = list.find(t=>String(t.id_periode)===String(p.id_periode));
+    if(byPeriod) return byPeriod;
+  }
+  return list[0] || null;
+}
+function renderSetup(){
+  const settingKeys = ['APP_NAME','APP_SUBTITLE','COMPANY_NAME','FOOTER_TEXT','LOGO_FILE_ID','PRIMARY_COLOR','ACCENT_COLOR'];
+  const settingValue = key => escapeHtml((SETUP.settings.find(s=>s.setting_key===key)||{}).setting_value||'');
+  qs('#content').innerHTML = `
+    <div class="setup-tabs">
+      <button class="active" onclick="showSetupTab('branding', this)">Branding</button>
+      <button onclick="showSetupTab('target', this)">Target</button>
+      <button onclick="showSetupTab('periode', this)">Periode Baru</button>
+      <button onclick="showSetupTab('master', this)">Master Data</button>
+      <button onclick="showSetupTab('readiness', this); loadPublishReadiness();">Readiness</button>
+    </div>
+    <div id="setup-branding" class="setup-panel">
+      <div class="card"><h2>Identitas Aplikasi</h2><p class="muted">Ubah judul, divisi, footer, logo, dan warna aplikasi.</p>
+      <div class="form-group">
+        <label>Logo Aplikasi</label>
+        <div id="logoPreview" style="margin-bottom:10px"></div>
+        <input type="file" id="logoUploadInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="handleLogoFileSelected(this)">
+        <p class="small muted" style="margin-top:6px">Format PNG/JPG/WEBP/SVG, maksimal 2MB. Logo baru langsung tampil proporsional di form kuisioner, halaman login, dan sidebar admin — tidak perlu isi LOGO_FILE_ID manual di bawah kecuali untuk keperluan lanjutan.</p>
+      </div>
+      <div class="grid-2">${settingKeys.map(k=>`<div class="form-group"><label>${k}</label><input class="input" id="set_${k}" value="${settingValue(k)}"></div>`).join('')}</div>
+      <button class="btn" onclick="saveSettings()">Simpan Setting</button></div>
+    </div>
+    <div id="setup-target" class="setup-panel hidden">
+      <div class="card"><h2>Sasaran Skor</h2><p class="muted">Target digunakan untuk menghitung gap dan status tercapai/belum tercapai.</p>
+      <div class="grid-2"><div class="form-group"><label>Nilai 1 - 5</label><input class="input" id="targetScore" type="number" step="0.01" min="1" max="5" value="${escapeHtml((activeTargetRow_()||{}).sasaran_skor || '4.20')}"></div></div>
+      <button class="btn" onclick="saveTarget()">Simpan Target</button></div>
+    </div>
+    <div id="setup-periode" class="setup-panel hidden">
+      <div class="card"><h2>Buka Periode Baru</h2>
+        <p class="muted">Menyalin pertanyaan, skala, ketentuan, target skor, dan target responden per unit dari periode aktif ke survei dan periode BARU dengan ID unik. Data lama tidak diubah. Periode baru berstatus draft sampai Anda mengaktifkannya.</p>
+        <div class="grid-2">
+          <div class="form-group"><label>Tahun</label><input class="input" id="np_tahun" type="number" min="2020" max="2100" value="${new Date().getFullYear()}"></div>
+          <div class="form-group"><label>Semester</label><select class="input" id="np_semester"><option value="1">Semester 1</option><option value="2">Semester 2</option></select></div>
+          <div class="form-group"><label>Tanggal mulai</label><input class="input" id="np_mulai" type="date"></div>
+          <div class="form-group"><label>Tanggal selesai</label><input class="input" id="np_selesai" type="date"></div>
+        </div>
+        <div class="action-row"><button class="btn btn-light" onclick="newPeriodPreview()">Pratinjau (tidak menulis)</button><button class="btn" onclick="newPeriodCreate()">Buat Periode Draft</button></div>
+        <div id="newPeriodBox" class="mt"></div>
+      </div>
+      <div class="card"><h2>Periode Tersimpan</h2>
+        <div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Survei</th><th>Mulai</th><th>Selesai</th><th>Status</th><th>Aktif</th><th></th></tr></thead><tbody>
+        ${(SETUP.periods||[]).slice().reverse().map(p=>`<tr><td>${escapeHtml(p.id_periode)}</td><td>${escapeHtml(p.id_survey)}</td><td>${escapeHtml(String(p.tanggal_mulai||'').slice(0,10))}</td><td>${escapeHtml(String(p.tanggal_selesai||'').slice(0,10))}</td><td>${statusBadge(p.status)}</td><td>${escapeHtml(p.is_active||'')}</td><td>${String(p.is_active).toLowerCase()==='yes' ? '' : `<button class="btn btn-light btn-compact" onclick="newPeriodActivate('${escapeHtml(p.id_periode)}')">Aktifkan</button>`}</td></tr>`).join('') || '<tr><td colspan="7">Belum ada periode.</td></tr>'}
+        </tbody></table></div>
+        <p class="small muted">Mengaktifkan periode menutup periode aktif sebelumnya dan membuka form untuk periode yang dipilih.</p>
+      </div>
+    </div>
+    <div id="setup-master" class="setup-panel hidden">
+      <div class="grid">
+        <div class="card kpi"><h3>Unit Kerja</h3><strong>${SETUP.units.length}</strong></div>
+        <div class="card kpi"><h3>Jabatan</h3><strong>${SETUP.jabatan.length}</strong></div>
+        <div class="card kpi"><h3>Section</h3><strong>${SETUP.sections.length}</strong></div>
+        <div class="card kpi"><h3>Pertanyaan</h3><strong>${SETUP.questions.length}</strong></div>
+        <div class="card kpi"><h3>Ketentuan</h3><strong>${SETUP.ketentuan.length}</strong></div>
+        <div class="card kpi"><h3>Periode</h3><strong>${SETUP.periods.length}</strong></div>
+      </div>
+      <div class="card">
+        <h2>Sinkronisasi Master Data dari Google Sheet</h2>
+        <p class="muted">Google Sheet adalah sumber utama. Data di form akan mengikuti MASTER_UNIT_KERJA, MASTER_JABATAN, MASTER_SKALA, MASTER_SECTION, dan MASTER_PERTANYAAN.</p>
+        ${renderDatabaseInfo()}
+        <div class="action-row">
+          <button class="btn" onclick="refreshMasterCache()">Refresh Master Data</button>
+          <button class="btn btn-light" onclick="loadMasterDiagnostics()">Diagnosa Master</button>
+          <button class="btn btn-light" onclick="checkFormSyncSnapshot()">Cek Sinkron Form</button>
+          <button class="btn btn-light" onclick="rebuildExportMatrix()">Rebuild Responses Export</button>
+        </div>
+        <p class="small muted">Setelah edit manual di Google Sheet, klik Refresh Master Data. Jika data masih berbeda, cek bagian Database Terhubung untuk memastikan Apps Script membaca Sheet yang benar.</p>
+      </div>
+      <div id="masterDiagnosticBox"></div>
+      <div class="card"><h2>Preview Master Aktif</h2>${renderMasterPreview()}</div>
+    </div>
+    <div id="setup-readiness" class="setup-panel hidden">
+      <div class="card">
+        <h2>Publish Readiness</h2>
+        <p class="muted">Gunakan panel ini sebelum membagikan link ke responden. Sistem akan mengecek sinkronisasi database, master pertanyaan, target, sheet pendukung, dan password default.</p>
+        <div class="action-row">
+          <button class="btn" onclick="loadPublishReadiness()">Cek Readiness</button>
+          <button class="btn btn-light" onclick="runHealthCheck()">Run Health Check</button>
+          <button class="btn btn-danger" onclick="archiveTestingResponses()">Backup & Kosongkan Data Testing</button>
+        </div>
+      </div>
+      <div id="publishReadinessBox"></div>
+    </div>`;
+  renderLogoPreview();
+}
+
+/* =================================================================
+ * PATCH 10 (Tahap 3) — UPLOAD LOGO
+ * ================================================================= */
+const LOGO_MAX_FILE_BYTES = 2 * 1024 * 1024; // 2MB
+const LOGO_ALLOWED_MIME_TYPES = ['image/png','image/jpeg','image/jpg','image/webp','image/svg+xml'];
+
+function renderLogoPreview(){
+  const el = qs('#logoPreview');
+  if(!el) return;
+  const url = currentLogoSrc(SETUP && SETUP.config);
+  el.innerHTML = url
+    ? `<img src="${escapeHtml(url)}" alt="Logo saat ini" style="max-height:80px;max-width:220px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:white;padding:6px;display:block">`
+    : '<span class="muted">Belum ada logo. Upload file di bawah ini.</span>';
+}
+
+function fileToBase64_(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const commaIdx = result.indexOf(',');
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca file dari perangkat.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleLogoFileSelected(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  if(LOGO_ALLOWED_MIME_TYPES.indexOf(file.type) === -1){
+    alert('Format file tidak didukung. Gunakan PNG, JPG, WEBP, atau SVG.');
+    input.value = '';
+    return;
+  }
+  if(file.size > LOGO_MAX_FILE_BYTES){
+    alert('Ukuran file logo terlalu besar. Maksimal 2MB.');
+    input.value = '';
+    return;
+  }
+  const previewEl = qs('#logoPreview');
+  if(previewEl) previewEl.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><div class="spinner" style="width:18px;height:18px;border-width:3px"></div><span class="muted">Mengupload logo...</span></div>';
+  try{
+    const base64 = await fileToBase64_(file);
+    const res = await runServer('uploadLogo', [getToken(), base64, file.type, file.name]);
+    if(!res.success){
+      alert(res.message || 'Gagal upload logo.');
+      renderLogoPreview();
+      return;
+    }
+    if(SETUP && SETUP.config){ SETUP.config.logoFileId = res.logoFileId; SETUP.config.logoUrl = res.logoUrl; }
+    // Langsung pakai data URI dari respons upload (tidak perlu tunggu
+    // request tambahan ke getLogoAsset) supaya preview & sidebar update seketika.
+    window.LOGO_DATA_URI = res.logoDataUri || window.LOGO_DATA_URI;
+    const idInput = qs('#set_LOGO_FILE_ID');
+    if(idInput) idInput.value = res.logoFileId;
+    renderLogoPreview();
+    clearLocalFormCache();
+    await prefetchPublicFormData();
+    if(SETUP && SETUP.config) renderSidebarBranding(SETUP.config);
+    alert(res.message || 'Logo berhasil diupload dan langsung aktif.');
+  }catch(err){
+    alert('Gagal upload logo: ' + (err.message || String(err)));
+    renderLogoPreview();
+  }finally{
+    input.value = '';
+  }
+}
+
+function renderDatabaseInfo(){
+  const ss = SETUP && SETUP.spreadsheet ? SETUP.spreadsheet : {};
+  const idCode = SETUP && SETUP.spreadsheetIdInCode ? SETUP.spreadsheetIdInCode : '';
+  if(!ss.id && !idCode) return '';
+  return `<div class="alert" style="margin-top:10px"><strong>Database Terhubung</strong><br>Nama Sheet: ${escapeHtml(ss.name || '-')}<br>ID Sheet dibaca aplikasi: <code>${escapeHtml(ss.id || idCode || '-')}</code>${ss.url ? `<br><a href="${escapeHtml(ss.url)}" target="_blank" style="text-decoration:underline">Buka Google Sheet yang dibaca aplikasi</a>` : ''}</div>`;
+}
+function renderMasterPreview(){
+  const units = (SETUP.units || []).filter(x=>isActiveClient(x.status)).sort((a,b)=>Number(a.urutan||0)-Number(b.urutan||0));
+  const jabatan = (SETUP.jabatan || []).filter(x=>isActiveClient(x.status)).sort((a,b)=>Number(a.urutan||0)-Number(b.urutan||0));
+  const scales = (SETUP.scales || []).filter(x=>isActiveClient(x.status)).sort((a,b)=>Number(b.nilai||b.urutan||0)-Number(a.nilai||a.urutan||0));
+  const questions = (SETUP.questions || []).filter(x=>isActiveClient(x.status)).sort((a,b)=>Number(a.urutan||0)-Number(b.urutan||0));
+  return `
+    <div class="grid-2">
+      <div><h3>Unit Kerja Aktif (${units.length})</h3><div class="table-wrap"><table class="table"><thead><tr><th>Kode</th><th>Nama Unit</th><th>Status</th></tr></thead><tbody>${units.slice(0,40).map(u=>`<tr><td>${escapeHtml(u.kode_unit)}</td><td>${escapeHtml(u.nama_unit)}</td><td>${escapeHtml(u.status)}</td></tr>`).join('') || '<tr><td colspan="3">Tidak ada unit aktif terbaca.</td></tr>'}</tbody></table></div></div>
+      <div><h3>Jabatan Aktif (${jabatan.length})</h3><div class="table-wrap"><table class="table"><thead><tr><th>Jabatan</th><th>Status</th></tr></thead><tbody>${jabatan.map(j=>`<tr><td>${escapeHtml(j.nama_jabatan)}</td><td>${escapeHtml(j.status)}</td></tr>`).join('') || '<tr><td colspan="2">Tidak ada jabatan aktif terbaca.</td></tr>'}</tbody></table></div><br><h3>Skala Aktif (${scales.length})</h3><div class="table-wrap"><table class="table"><thead><tr><th>Nilai</th><th>Label</th><th>Status</th></tr></thead><tbody>${scales.map(s=>`<tr><td>${escapeHtml(s.nilai)}</td><td>${escapeHtml(s.label)} ${escapeHtml(s.emoticon)}</td><td>${escapeHtml(s.status)}</td></tr>`).join('') || '<tr><td colspan="3">Tidak ada skala aktif terbaca.</td></tr>'}</tbody></table></div></div>
+    </div>
+    <div class="mt"><h3>Pertanyaan Aktif (${questions.length})</h3><div class="table-wrap"><table class="table"><thead><tr><th>Kode</th><th>Section</th><th>Pertanyaan</th><th>Status</th></tr></thead><tbody>${questions.slice(0,40).map(q=>`<tr><td>${escapeHtml(q.kode_pertanyaan)}</td><td>${escapeHtml(q.id_section)}</td><td>${escapeHtml(q.teks_pertanyaan)}</td><td>${escapeHtml(q.status)}</td></tr>`).join('') || '<tr><td colspan="4">Tidak ada pertanyaan aktif terbaca.</td></tr>'}</tbody></table></div></div>`;
+}
+async function refreshMasterCache(){
+  try{
+    const res = await runServer('clearAllRuntimeCaches', [getToken()]);
+    if(!res.success){ alert(res.message || 'Gagal refresh cache.'); return; }
+    clearLocalFormCache();
+    await fetchPublicFormDataFresh({silent:true, forceFresh:true});
+    alert((res.message || 'Master data berhasil direfresh.') + (res.dataVersion ? '\nVersi data: ' + res.dataVersion : ''));
+    await loadSetup();
+  }catch(err){ alert('Gagal refresh master data: ' + (err.message || String(err))); }
+}
+
+async function loadMasterDiagnostics(){
+  const box = qs('#masterDiagnosticBox');
+  if(box) box.innerHTML = '<div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="spinner" style="width:22px;height:22px;border-width:3px"></div><strong>Memeriksa master data...</strong></div></div>';
+  try{
+    const res = await runServer('getMasterDataDiagnostics', [getToken()]);
+    if(!res.success){ if(box) box.innerHTML = `<div class="alert danger">${escapeHtml(res.message)}</div>`; return; }
+    const s = res.summary || {};
+    const hidden = res.hiddenReasons || [];
+    if(box){
+      box.innerHTML = `<div class="card"><h2>Diagnosa Master Data</h2><p class="muted">Survey aktif: <strong>${escapeHtml(res.activeSurveyId)}</strong> • Periode aktif: <strong>${escapeHtml(res.activePeriodId)}</strong> • Versi data: <strong>${escapeHtml(res.dataVersion)}</strong></p>${res.spreadsheet ? `<div class="alert"><strong>Database dibaca aplikasi:</strong> ${escapeHtml(res.spreadsheet.name || '-')}<br><code>${escapeHtml(res.spreadsheet.id || '-')}</code></div>` : ''}
+        <div class="diagnostic-grid">
+          <div class="diagnostic-card"><h3>Pertanyaan Total</h3><strong>${s.total_pertanyaan || 0}</strong></div>
+          <div class="diagnostic-card"><h3>Pertanyaan Tampil</h3><strong>${s.pertanyaan_tampil_di_form || 0}</strong></div>
+          <div class="diagnostic-card"><h3>Tidak Tampil</h3><strong>${s.pertanyaan_tidak_tampil || 0}</strong></div>
+          <div class="diagnostic-card"><h3>Section Aktif</h3><strong>${s.section_aktif_survey || 0}</strong></div>
+          <div class="diagnostic-card"><h3>Unit Aktif</h3><strong>${s.unit_kerja_aktif || 0}</strong></div>
+          <div class="diagnostic-card"><h3>Jabatan Aktif</h3><strong>${s.jabatan_aktif || 0}</strong></div>
+          <div class="diagnostic-card"><h3>Skala Aktif</h3><strong>${s.skala_aktif || 0}</strong></div>
+          <div class="diagnostic-card"><h3>Section Mismatch</h3><strong>${s.section_tidak_cocok || 0}</strong></div>
+        </div>
+        <h3>Data Tidak Tampil / Perlu Dicek</h3>
+        <div class="diagnostic-list"><table class="table"><thead><tr><th>ID</th><th>Kode</th><th>Penyebab</th><th>Nilai</th></tr></thead><tbody>${hidden.map(h=>`<tr><td>${escapeHtml(h.id_pertanyaan)}</td><td>${escapeHtml(h.kode_pertanyaan)}</td><td>${escapeHtml(h.reason)}</td><td>${escapeHtml(h.value)}</td></tr>`).join('') || '<tr><td colspan="4">Tidak ada masalah terdeteksi.</td></tr>'}</tbody></table></div>
+      </div>`;
+    }
+  }catch(err){ if(box) box.innerHTML = `<div class="alert danger">Gagal diagnosa: ${escapeHtml(err.message || String(err))}</div>`; }
+}
+
+
+async function checkFormSyncSnapshot(){
+  const box = qs('#masterDiagnosticBox');
+  if(box) box.innerHTML = '<div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="spinner" style="width:22px;height:22px;border-width:3px"></div><strong>Mengecek data yang benar-benar dibaca form...</strong></div></div>';
+  try{
+    const res = await runServer('getMasterSyncSnapshot', [getToken()]);
+    if(!res.success){ if(box) box.innerHTML = `<div class="alert danger">${escapeHtml(res.message)}</div>`; return; }
+    const c = res.publicCounts || {};
+    const units = res.firstUnits || [];
+    const jab = res.firstJabatan || [];
+    const qsnap = res.firstQuestions || [];
+    if(box){
+      box.innerHTML = `<div class="card"><h2>Cek Sinkron Form</h2><p class="muted">Data berikut adalah payload fresh yang dibaca form langsung dari Google Sheet.</p><div class="alert"><strong>Database:</strong> ${escapeHtml((res.spreadsheet||{}).name || '-')}<br><code>${escapeHtml((res.spreadsheet||{}).id || '-')}</code></div>
+      <div class="diagnostic-grid"><div class="diagnostic-card"><h3>Section Form</h3><strong>${c.sections || 0}</strong></div><div class="diagnostic-card"><h3>Pertanyaan Form</h3><strong>${c.questions || 0}</strong></div><div class="diagnostic-card"><h3>Unit Form</h3><strong>${c.units || 0}</strong></div><div class="diagnostic-card"><h3>Jabatan Form</h3><strong>${c.jabatan || 0}</strong></div><div class="diagnostic-card"><h3>Skala Form</h3><strong>${c.skala || 0}</strong></div></div>
+      <h3>Sample Unit yang Masuk ke Form</h3><div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Kode</th><th>Nama</th></tr></thead><tbody>${units.map(u=>`<tr><td>${escapeHtml(u.id_unit)}</td><td>${escapeHtml(u.kode_unit)}</td><td>${escapeHtml(u.nama_unit)}</td></tr>`).join('') || '<tr><td colspan="3">Tidak ada unit.</td></tr>'}</tbody></table></div>
+      <h3>Sample Jabatan yang Masuk ke Form</h3><div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Nama</th></tr></thead><tbody>${jab.map(j=>`<tr><td>${escapeHtml(j.id_jabatan)}</td><td>${escapeHtml(j.nama_jabatan)}</td></tr>`).join('') || '<tr><td colspan="2">Tidak ada jabatan.</td></tr>'}</tbody></table></div>
+      <h3>Sample Pertanyaan yang Masuk ke Form</h3><div class="table-wrap"><table class="table"><thead><tr><th>Section</th><th>Kode</th><th>Pertanyaan</th></tr></thead><tbody>${qsnap.map(q=>`<tr><td>${escapeHtml(q.section)}</td><td>${escapeHtml(q.kode)}</td><td>${escapeHtml(q.text)}</td></tr>`).join('') || '<tr><td colspan="3">Tidak ada pertanyaan.</td></tr>'}</tbody></table></div></div>`;
+    }
+  }catch(err){ if(box) box.innerHTML = `<div class="alert danger">Gagal cek sinkron form: ${escapeHtml(err.message || String(err))}</div>`; }
+}
+
+async function rebuildExportMatrix(){
+  if(!confirm('Buat ulang sheet RESPONSES_EXPORT berdasarkan MASTER_PERTANYAAN aktif?')) return;
+  try{
+    const res = await runServer('rebuildResponsesExport', [getToken(), {}]);
+    if(!res.success){ alert(res.message || 'Gagal rebuild export.'); return; }
+    alert(`${res.message}\nJumlah response: ${res.rows || 0}\nJumlah pertanyaan: ${res.questions || 0}`);
+  }catch(err){ alert('Gagal rebuild export: ' + (err.message || String(err))); }
+}
+
+
+async function loadPublishReadiness(){
+  const box = qs('#publishReadinessBox');
+  if(box) box.innerHTML = '<div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="spinner" style="width:22px;height:22px;border-width:3px"></div><strong>Memeriksa kesiapan publish...</strong></div></div>';
+  try{
+    const res = await runServer('getPublishReadiness', [getToken()]);
+    if(!res.success){ if(box) box.innerHTML = `<div class="alert danger">${escapeHtml(res.message)}</div>`; return; }
+    renderPublishReadiness(res.readiness || {});
+  }catch(err){ if(box) box.innerHTML = `<div class="alert danger">Gagal cek readiness: ${escapeHtml(err.message || String(err))}</div>`; }
+}
+function renderPublishReadiness(r){
+  const box = qs('#publishReadinessBox');
+  if(!box) return;
+  const statusClass = r.ready ? 'success' : (r.level === 'NEEDS_ATTENTION' ? 'warning' : 'danger');
+  const checks = r.checks || [];
+  box.innerHTML = `<div class="card"><h2>Status Publish: ${statusBadge(r.ready ? 'READY' : (r.level || 'NOT_READY'))}</h2>
+    <div class="alert ${statusClass}"><strong>${r.ready ? 'Aplikasi siap untuk publish internal.' : 'Masih ada item yang perlu dibereskan sebelum publish.'}</strong><br>Database: ${escapeHtml((r.spreadsheet||{}).name || '-')}<br><code>${escapeHtml((r.spreadsheet||{}).id || '-')}</code><br>Versi data: ${escapeHtml(r.dataVersion || '-')}</div>
+    <div class="diagnostic-grid">
+      <div class="diagnostic-card"><h3>Unit Aktif</h3><strong>${r.unitAktif || 0}</strong></div>
+      <div class="diagnostic-card"><h3>Jabatan Aktif</h3><strong>${r.jabatanAktif || 0}</strong></div>
+      <div class="diagnostic-card"><h3>Pertanyaan Form</h3><strong>${r.pertanyaanForm || 0}</strong><p class="small muted">Target ${r.expectedQuestions || '-'}</p></div>
+      <div class="diagnostic-card"><h3>Pertanyaan Wajib</h3><strong>${r.pertanyaanWajib || 0}</strong><p class="small muted">Target ${r.expectedRequired || '-'}</p></div>
+      <div class="diagnostic-card"><h3>Target Skor Aktif</h3><strong>${r.targetSkorAktif || 0}</strong></div>
+      <div class="diagnostic-card"><h3>Response Periode</h3><strong>${r.responsesSubmittedPeriode || 0}</strong></div>
+    </div>
+    <h3>Checklist Publish</h3>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Status</th><th>Item</th><th>Detail</th></tr></thead><tbody>${checks.map(c=>`<tr><td>${c.ok ? '<span class="badge success">OK</span>' : '<span class="badge danger">Cek</span>'}</td><td>${escapeHtml(c.label)}</td><td>${escapeHtml(c.detail || '')}</td></tr>`).join('') || '<tr><td colspan="3">Tidak ada checklist.</td></tr>'}</tbody></table></div>
+    ${(r.issues||[]).length ? `<h3>Catatan Perbaikan</h3><div class="alert warning">${(r.issues||[]).map(i=>`• ${escapeHtml(i)}`).join('<br>')}</div>` : ''}
+  </div>`;
+}
+async function runHealthCheck(){
+  const box = qs('#publishReadinessBox');
+  if(box) box.innerHTML = '<div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="spinner" style="width:22px;height:22px;border-width:3px"></div><strong>Menjalankan health check...</strong></div></div>';
+  try{
+    const res = await runServer('runProductionHealthCheck', [getToken()]);
+    if(!res.success){ if(box) box.innerHTML = `<div class="alert danger">${escapeHtml(res.message)}</div>`; return; }
+    const f = res.formCounts || {}, m = res.monitoringCounts || {};
+    if(box) box.innerHTML = `<div class="card"><h2>Health Check</h2><p class="muted">Waktu eksekusi backend: <strong>${Number(res.elapsedMs||0)} ms</strong></p><div class="diagnostic-grid"><div class="diagnostic-card"><h3>Form Questions</h3><strong>${f.questions||0}</strong></div><div class="diagnostic-card"><h3>Required</h3><strong>${f.required||0}</strong></div><div class="diagnostic-card"><h3>Units</h3><strong>${f.units||0}</strong></div><div class="diagnostic-card"><h3>Jabatan</h3><strong>${f.jabatan||0}</strong></div><div class="diagnostic-card"><h3>Responses</h3><strong>${m.responses||0}</strong></div><div class="diagnostic-card"><h3>Unit Progress</h3><strong>${m.unitProgress||0}</strong></div></div><div class="alert ${res.elapsedMs <= 3000 ? 'success' : 'warning'}">${res.elapsedMs <= 3000 ? 'Performa backend health check masih aman untuk UAT.' : 'Backend health check lebih dari 3 detik. Pertimbangkan publish setelah cache hangat dan data testing dibersihkan.'}</div></div>`;
+  }catch(err){ if(box) box.innerHTML = `<div class="alert danger">Gagal health check: ${escapeHtml(err.message || String(err))}</div>`; }
+}
+async function archiveTestingResponses(){
+  if(!confirm('Data RESPONSES, RESPONSE_DETAIL, dan RESPONSES_EXPORT akan di-backup ke sheet arsip lalu dikosongkan. Lanjutkan?')) return;
+  if(!confirm('Konfirmasi kedua: aksi ini untuk persiapan publish setelah semua data masih berupa testing. Lanjutkan?')) return;
+  try{
+    const res = await runServer('archiveAndClearTestingResponses', [getToken()]);
+    alert(res.message || 'Selesai.');
+    await loadPublishReadiness();
+  }catch(err){ alert('Gagal backup/kosongkan data testing: ' + (err.message || String(err))); }
+}
+
+function showSetupTab(tab, btn){
+  qsa('.setup-tabs button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  qsa('.setup-panel').forEach(p=>p.classList.add('hidden'));
+  const panel = qs('#setup-' + tab);
+  if(panel) panel.classList.remove('hidden');
+}
+
+async function saveSettings(){
+  const keys = ['APP_NAME','APP_SUBTITLE','COMPANY_NAME','FOOTER_TEXT','LOGO_FILE_ID','PRIMARY_COLOR','ACCENT_COLOR'];
+  try{
+    for(const k of keys){ await runServer('saveSetting', [getToken(), k, qs('#set_'+k).value]); }
+    clearLocalFormCache();
+    await prefetchPublicFormData();
+    alert('Setting berhasil disimpan dan cache form diperbarui.'); loadDashboard();
+  }catch(err){ alert('Gagal menyimpan setting: ' + (err.message || String(err))); }
+}
+async function saveTarget(){
+  try{
+    const active = DASHBOARD ? DASHBOARD.period : null;
+    const res = await runServer('saveTargetScore', [getToken(), {id_survey: (active && active.id_survey) || 'SURV_CSI', id_periode: active ? active.id_periode : 'PRD2026S1', sasaran_skor: qs('#targetScore').value, status:'aktif'}]);
+    clearLocalFormCache();
+    await prefetchPublicFormData();
+    alert(res.message); loadDashboard();
+  }catch(err){ alert('Gagal menyimpan target: ' + (err.message || String(err))); }
+}
+
+/* =================================================================
+ * PATCH 10 (Tahap 4) — ROLE & AKSES
+ * ================================================================= */
+let ROLE_AKSES_DATA = null;
+
+async function loadRoleAkses(){
+  qs('#content').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div><strong>Memuat data admin...</strong></div></div>`;
+  try{
+    const res = await runServer('listAdminUsers', [getToken()]);
+    if(!res.success){ qs('#content').innerHTML = `<div class="alert danger">${escapeHtml(res.message)}</div>`; return; }
+    ROLE_AKSES_DATA = res;
+    renderRoleAkses();
+  }catch(err){
+    qs('#content').innerHTML = `<div class="alert danger">Gagal memuat data admin: ${escapeHtml(err.message || String(err))}</div>`;
+  }
+}
+
+function roleOptionsHtml_(selected){
+  const tier = classifyRoleTierClient_(selected);
+  return (ROLE_AKSES_DATA.roles || []).map(r=>`<option value="${escapeHtml(r)}" ${classifyRoleTierClient_(r)===tier?'selected':''}>${escapeHtml(r)}</option>`).join('');
+}
+
+function renderRoleAkses(){
+  const admins = (ROLE_AKSES_DATA && ROLE_AKSES_DATA.admins) || [];
+  const rows = admins.map(a=>{
+    const domId = safeDomId(a.username);
+    const isMe = ADMIN && ADMIN.username === a.username;
+    const isActive = isActiveClient(a.status);
+    return `<tr>
+      <td><strong>${escapeHtml(a.username)}</strong>${isMe ? ' <span class="badge">Anda</span>' : ''}</td>
+      <td>${escapeHtml(a.nama_admin)}</td>
+      <td><select class="input" id="role_${domId}">${roleOptionsHtml_(a.role)}</select></td>
+      <td>${statusBadge(a.status)}</td>
+      <td class="small muted">${escapeHtml(a.last_login || '-')}</td>
+      <td class="action-row" style="flex-wrap:wrap">
+        <button class="btn btn-light btn-compact" onclick="saveAdminRoleStatus('${escapeHtml(a.username)}')">Simpan Role</button>
+        <button class="btn btn-light btn-compact" onclick="toggleAdminStatus('${escapeHtml(a.username)}', ${isActive})">${isActive ? 'Nonaktifkan' : 'Aktifkan'}</button>
+        <button class="btn btn-light btn-compact" onclick="resetAdminPassword('${escapeHtml(a.username)}')">Reset Password</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6">Belum ada data admin.</td></tr>';
+
+  qs('#content').innerHTML = `
+    <div class="card">
+      <h2>Daftar Admin</h2>
+      <p class="muted">Super Admin punya semua akses. Admin tidak bisa membuka Role & Akses maupun Setup Data. User hanya bisa membuka Dashboard, Monitoring, dan Ganti Password.</p>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Login Terakhir</th><th>Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Tambah Admin Baru</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>Username</label><input class="input" id="newAdminUsername" placeholder="mis. budi.santoso"></div>
+        <div class="form-group"><label>Nama Lengkap</label><input class="input" id="newAdminNama" placeholder="mis. Budi Santoso"></div>
+        <div class="form-group"><label>Role</label><select class="input" id="newAdminRole">${roleOptionsHtml_('User')}</select></div>
+        <div class="form-group"><label>Password Awal</label><input class="input" id="newAdminPassword" type="password" placeholder="Minimal 8 karakter"></div>
+      </div>
+      <button class="btn" onclick="createNewAdmin()">Tambah Admin</button>
+    </div>`;
+}
+
+async function saveAdminRoleStatus(username){
+  const domId = safeDomId(username);
+  const select = qs('#role_' + domId);
+  if(!select) return;
+  try{
+    const res = await runServer('updateAdminUser', [getToken(), {username: username, role: select.value}]);
+    alert(res.message || (res.success ? 'Role berhasil diperbarui.' : 'Gagal memperbarui role.'));
+    if(res.success) await loadRoleAkses();
+  }catch(err){ alert('Gagal memperbarui role: ' + (err.message || String(err))); }
+}
+
+async function toggleAdminStatus(username, isCurrentlyActive){
+  const nextStatus = isCurrentlyActive ? 'nonaktif' : 'aktif';
+  const confirmMsg = isCurrentlyActive
+    ? `Nonaktifkan akun "${username}"? Akun ini tidak akan bisa login sampai diaktifkan lagi.`
+    : `Aktifkan kembali akun "${username}"?`;
+  if(!confirm(confirmMsg)) return;
+  try{
+    const res = await runServer('updateAdminUser', [getToken(), {username: username, status: nextStatus}]);
+    alert(res.message || 'Status berhasil diperbarui.');
+    if(res.success) await loadRoleAkses();
+  }catch(err){ alert('Gagal mengubah status: ' + (err.message || String(err))); }
+}
+
+async function resetAdminPassword(username){
+  const newPassword = prompt(`Password baru untuk "${username}" (minimal 8 karakter):`);
+  if(newPassword === null) return;
+  if(newPassword.length < 8){ alert('Password minimal 8 karakter.'); return; }
+  try{
+    const res = await runServer('updateAdminUser', [getToken(), {username: username, password: newPassword}]);
+    alert(res.message || 'Password berhasil direset.');
+  }catch(err){ alert('Gagal reset password: ' + (err.message || String(err))); }
+}
+
+async function createNewAdmin(){
+  const username = qs('#newAdminUsername').value.trim();
+  const namaAdmin = qs('#newAdminNama').value.trim();
+  const role = qs('#newAdminRole').value;
+  const password = qs('#newAdminPassword').value;
+  try{
+    const res = await runServer('createAdminUser', [getToken(), {username, nama_admin: namaAdmin, role, password}]);
+    alert(res.message || (res.success ? 'Admin baru berhasil dibuat.' : 'Gagal membuat admin.'));
+    if(res.success) await loadRoleAkses();
+  }catch(err){ alert('Gagal membuat admin: ' + (err.message || String(err))); }
+}
+
+function renderPassword(){
+  qs('#content').innerHTML = `<div class="card"><div class="form-group"><label>Password Lama</label><input class="input" id="oldPass" type="password"></div><div class="form-group"><label>Password Baru</label><input class="input" id="newPass" type="password"></div><div class="form-group"><label>Konfirmasi Password Baru</label><input class="input" id="confirmPass" type="password"></div><button class="btn" onclick="savePassword()">Simpan Password</button></div>`;
+}
+async function savePassword(){
+  try{
+    const res = await runServer('changePassword', [getToken(), qs('#oldPass').value, qs('#newPass').value, qs('#confirmPass').value]);
+    alert(res.message);
+  }catch(err){ alert('Gagal mengganti password: ' + (err.message || String(err))); }
+}
+async function logout(){
+  try{ await runServer('logoutAdmin', [getToken()]); }catch(e){ /* ignore */ }
+  clearToken(); goLogin();
+}
+</script>
+</body>
+</html>
