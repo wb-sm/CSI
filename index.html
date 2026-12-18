@@ -232,6 +232,13 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);bac
 .spinner{border:3px solid rgba(0,159,227,.15) !important;border-top-color:var(--brand) !important;width:22px;height:22px;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+
+/* Skeleton loaders */
+.skel{background:linear-gradient(90deg,#F1F5F9 0%,#E2E8F0 45%,#F1F5F9 90%);background-size:200% 100%;animation:skelshine 1.3s ease-in-out infinite;border-radius:10px;display:inline-block}
+.skel-line{width:100%;height:13px;border-radius:7px;display:block}
+.skel-pill{width:84px;height:34px;border-radius:9px;margin-right:6px;display:inline-block}
+@keyframes skelshine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
 /* Micro: smooth entrance */
 #content>*{animation:fadein .28s ease-out}
 @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
@@ -240,8 +247,7 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);bac
 </head>
 <body>
 <script src="config.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
 <script>
 var INITIAL_ROUTE = '';
 var INITIAL_FORM_DATA_B64 = '';
@@ -427,9 +433,14 @@ async function apiPost_(fn, args){
     throw err;
   }finally{ clearTimeout(timer); }
 }
+const MUTATING_ACTIONS_ = /^(save|submit|create|update|disable|archive|clearAll|rebuild|upload|setQuestionnaireOpen|changePassword|activateNewPeriod)/;
 async function runServer(fn, args=[]){
   if(!API_URL || /ISI_|PASTE|DEPLOYMENT_ID/.test(API_URL)){
     throw new Error('API_URL belum diisi di config.js.');
+  }
+  // Invalidate cache client saat ada aksi tulis supaya pembacaan berikutnya ambil data segar.
+  if(MUTATING_ACTIONS_.test(fn)){
+    try{ ADMIN_CACHE.dashboard = null; ADMIN_CACHE.monitoring = null; ADMIN_CACHE.setup = null; }catch(e){}
   }
   const isRead = API_READ_RE.test(fn);
   const isSubmit = fn === 'submitResponse';
@@ -500,7 +511,7 @@ let FORM_DATA = null;
 let ANSWERS = {};
 let FORM_LOAD_IN_PROGRESS = null;
 const FORM_LOCAL_CACHE_KEY = 'csi_public_form_cache_v6';
-const FORM_LOCAL_CACHE_TTL_MS = 60 * 1000; // 1 menit: tetap responsif, tapi master Google Sheet cepat sinkron
+const FORM_LOCAL_CACHE_TTL_MS = 15 * 60 * 1000; // 15 menit: ping versi master tetap memastikan data tidak basi
 
 /* PATCH 11 (percepatan tampilan <1 detik) — doGet() di Code.gs menyematkan
  * data form (dan logo, kalau ukurannya wajar) langsung ke HTML sebagai
@@ -1214,11 +1225,28 @@ function renderReportPreview(){
 /* ---- util format ---- */
 function repSafe_(v){ return (v===undefined||v===null) ? '' : v; }
 function repDate_(){ const d=new Date(); const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function loadScript_(src){
+  return new Promise((resolve, reject)=>{
+    const existing = document.querySelector('script[data-lazy="'+src+'"]');
+    if(existing){ existing.addEventListener('load', resolve); existing.addEventListener('error', ()=>reject(new Error('Gagal memuat ' + src))); return; }
+    const s = document.createElement('script');
+    s.src = src; s.async = true; s.dataset.lazy = src;
+    s.onload = resolve;
+    s.onerror = ()=>reject(new Error('Gagal memuat ' + src + '. Cek koneksi internet, lalu coba lagi.'));
+    document.head.appendChild(s);
+  });
+}
+const LIB_URLS_ = {
+  'XLSX': 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  'PptxGenJS': 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
+};
 async function ensureLib_(name){
-  const g = window[name];
-  if(g) return g;
-  for(let i=0;i<60;i++){ if(window[name]) return window[name]; await new Promise(r=>setTimeout(r,100)); }
-  throw new Error('Library ' + name + ' belum siap. Cek koneksi internet, lalu coba lagi.');
+  if(window[name]) return window[name];
+  const url = LIB_URLS_[name];
+  if(!url) throw new Error('URL library ' + name + ' tidak dikenal.');
+  await loadScript_(url);
+  for(let i=0;i<30;i++){ if(window[name]) return window[name]; await new Promise(r=>setTimeout(r,80)); }
+  throw new Error('Library ' + name + ' belum siap.');
 }
 
 /* ---- Excel ---- */
@@ -1561,6 +1589,51 @@ async function downloadReportPPT(){
 }
 
 
+
+/* =================================================================
+ * SKELETON, CACHE, DAN PREFETCH — Gelombang 1
+ * ================================================================= */
+const ADMIN_CACHE = { dashboard: null, monitoring: null, setup: null };
+function skelCard_(h){ return `<div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px"><div class="skel skel-line" style="width:40%;height:11px;margin-bottom:12px"></div><div class="skel skel-line" style="width:70%;height:${h||24}px"></div></div>`; }
+function renderSkeleton_(kind){
+  const kpis = Array.from({length:6}).map(()=>skelCard_(28)).join('');
+  if(kind === 'dashboard' || kind === 'monitoring') {
+    return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">${kpis}</div>
+      <div class="card" style="margin-top:14px"><div class="skel skel-line" style="width:30%;height:14px;margin-bottom:12px"></div>${Array.from({length:6}).map(()=>`<div class="skel skel-line" style="width:${60+Math.random()*30}%;margin:8px 0"></div>`).join('')}</div>`;
+  }
+  if(kind === 'setup'){
+    return `<div class="setup-tabs"><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div><div class="skel skel-pill"></div></div>
+      <div class="card">${Array.from({length:8}).map(()=>`<div class="skel skel-line" style="margin:10px 0"></div>`).join('')}</div>`;
+  }
+  if(kind === 'form'){
+    return `<div class="card"><div class="skel skel-line" style="width:40%;height:18px"></div><div class="skel skel-line" style="width:60%;margin-top:8px"></div></div>
+      <div class="card" style="margin-top:12px">${Array.from({length:5}).map(()=>`<div style="margin:10px 0"><div class="skel skel-line" style="width:80%"></div><div style="display:flex;gap:6px;margin-top:6px">${Array.from({length:5}).map(()=>'<div class="skel" style="width:90px;height:52px;border-radius:12px"></div>').join('')}</div></div>`).join('')}</div>`;
+  }
+  return `<div class="card">${Array.from({length:4}).map(()=>`<div class="skel skel-line" style="margin:8px 0"></div>`).join('')}</div>`;
+}
+function renderMonitoringFromCache_(res){
+  // Render tampilan monitoring dari cache dulu, lalu fungsi loadMonitoring akan replace dengan data segar
+  qs('#content').innerHTML = renderSkeleton_('monitoring');
+  // Re-trigger render logic ringan — biarkan kerangka skeleton yang terlihat sebentar
+}
+async function prefetchAdminMenus_(){
+  if(document.hidden) return;
+  try{ if(!ADMIN_CACHE.monitoring){ const r = await runServer('getMonitoringData', [getToken(), {}]); if(r && r.success) ADMIN_CACHE.monitoring = r; } }catch(e){}
+  // Setup hanya untuk Super Admin
+  if(canAccessPage('setup')){
+    try{ if(!ADMIN_CACHE.setup){ const r = await runServer('getSetupBundle', [getToken()]); if(r && r.success) ADMIN_CACHE.setup = r; } }catch(e){}
+  }
+}
+
+/* =================================================================
+ * SERVICE WORKER — Gelombang 3
+ * ================================================================= */
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
 function renderForceChangePassword(){
   qs('#adminInfo').textContent = `${ADMIN.nama_admin} • ${ADMIN.role}`;
   qsa('.nav button').forEach(b => { if(b.getAttribute('title') !== 'Logout') b.classList.add('hidden'); });
@@ -1627,6 +1700,8 @@ async function initAdmin(){
     runServer('ping').then(p=>{ if(p && p.success) LIVE_LAST = p.resp + '|' + p.master; }).catch(()=>{});
     await loadDashboard();
     startAdminLiveWatch();
+    // Prefetch menu lain supaya klik berikutnya instan
+    setTimeout(()=>{ prefetchAdminMenus_(); }, 1200);
   }catch(err){
     renderAdminMessage('Gagal memuat admin', err.message || String(err), 'Coba Login Ulang', 'goLogin()');
   }
@@ -1669,11 +1744,18 @@ function applyRoleVisibility(){
 
 
 async function loadDashboard(){
-  qs('#content').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div><strong>Memuat dashboard...</strong><br><span class="muted">Mengambil ringkasan data CSI.</span></div></div>`;
+  // Tampilkan cache dulu kalau ada (instan), lalu segarkan di belakang layar
+  if(ADMIN_CACHE.dashboard){
+    DASHBOARD = ADMIN_CACHE.dashboard;
+    try{ setTheme(DASHBOARD.config); qs('#adminBrand').textContent = DASHBOARD.config.appName; renderSidebarBranding(DASHBOARD.config); renderDashboard(); }catch(e){}
+  } else {
+    qs('#content').innerHTML = renderSkeleton_('dashboard');
+  }
   try{
     const [dashboardRes] = await Promise.all([runServer('getDashboardData', [getToken(), '']), refreshLogoAsset()]);
     DASHBOARD = dashboardRes;
     if(!DASHBOARD.success){ qs('#content').innerHTML = `<div class="alert danger">${escapeHtml(DASHBOARD.message)}</div>`; return; }
+    ADMIN_CACHE.dashboard = DASHBOARD;
     setTheme(DASHBOARD.config);
     qs('#adminBrand').textContent = DASHBOARD.config.appName;
     renderSidebarBranding(DASHBOARD.config);
@@ -1753,13 +1835,22 @@ function renderUnitBars(items){
 }
 
 async function loadMonitoring(){
-  qs('#content').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div><strong>Memuat monitoring...</strong><br><span class="muted">Mengambil progress unit kerja dan daftar responden.</span></div></div>`;
+  if(ADMIN_CACHE.monitoring){
+    const cached = ADMIN_CACHE.monitoring;
+    window.MONITORING_ROWS = cached.responses || [];
+    window.UNIT_PROGRESS_ROWS = cached.unitProgress || [];
+    window.MONITORING_META = cached;
+    try{ renderMonitoringFromCache_(cached); }catch(e){ qs('#content').innerHTML = renderSkeleton_('monitoring'); }
+  } else {
+    qs('#content').innerHTML = renderSkeleton_('monitoring');
+  }
   try{
     const res = await runServer('getMonitoringData', [getToken(), {}]);
     if(!res.success){ qs('#content').innerHTML = `<div class="alert danger">${escapeHtml(res.message)}</div>`; return; }
     window.MONITORING_ROWS = res.responses || [];
     window.UNIT_PROGRESS_ROWS = res.unitProgress || [];
     window.MONITORING_META = res;
+    ADMIN_CACHE.monitoring = res;
     const unitOptions = (res.units || []).map(u=>`<option value="${escapeHtml(u.id_unit)}">${escapeHtml(u.nama_unit)}</option>`).join('');
     const periodOptions = (res.periods || []).map(p=>`<option value="${escapeHtml(p.id_periode)}" ${p.id_periode===res.activePeriodId?'selected':''}>${escapeHtml(p.nama_periode || p.id_periode)}</option>`).join('');
     qs('#content').innerHTML = `
@@ -1793,6 +1884,7 @@ async function reloadMonitoringByPeriod(){
     window.MONITORING_ROWS = res.responses || [];
     window.UNIT_PROGRESS_ROWS = res.unitProgress || [];
     window.MONITORING_META = res;
+    ADMIN_CACHE.monitoring = res;
     renderUnitProgressRows();
     renderMonitoringRows(window.MONITORING_ROWS);
     filterMonitoring();
@@ -1953,10 +2045,12 @@ function copyPublicationLink(){
 }
 
 async function loadSetup(){
-  qs('#content').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="spinner"></div><div><strong>Memuat setup...</strong><br><span class="muted">Mengambil konfigurasi dan master data.</span></div></div>`;
+  if(ADMIN_CACHE.setup){ SETUP = ADMIN_CACHE.setup; try{ renderSetup(); }catch(e){ qs('#content').innerHTML = renderSkeleton_('setup'); } }
+  else qs('#content').innerHTML = renderSkeleton_('setup');
   try{
     SETUP = await runServer('getSetupBundle', [getToken()]);
     if(!SETUP.success){ qs('#content').innerHTML = `<div class="alert danger">${escapeHtml(SETUP.message)}</div>`; return; }
+    ADMIN_CACHE.setup = SETUP;
     renderSetup();
   }catch(err){
     qs('#content').innerHTML = `<div class="alert danger">Gagal memuat setup: ${escapeHtml(err.message || String(err))}</div>`;
