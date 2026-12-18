@@ -1560,6 +1560,52 @@ async function downloadReportPPT(){
   }
 }
 
+
+function renderForceChangePassword(){
+  qs('#adminInfo').textContent = `${ADMIN.nama_admin} • ${ADMIN.role}`;
+  qsa('.nav button').forEach(b => { if(b.getAttribute('title') !== 'Logout') b.classList.add('hidden'); });
+  qs('#pageTitle').textContent = 'Wajib Ganti Password';
+  qs('#pageSubtitle').textContent = 'Akun Anda masih memakai password default — ganti dulu untuk melanjutkan.';
+  qs('#content').innerHTML = `
+    <div class="alert warning" style="margin-bottom:14px"><strong>Keamanan.</strong> Password Anda masih memakai password default. Harap ganti dengan password yang kuat. Menu lain terkunci sampai password diganti.</div>
+    <div class="card" style="max-width:520px">
+      <h2>Ganti Password</h2>
+      <p class="muted">Minimal 8 karakter. Disarankan kombinasi huruf besar, kecil, angka, dan simbol.</p>
+      <div class="form-group"><label>Password lama</label><input class="input" id="fp_old" type="password" value="admin" placeholder="Password saat ini"></div>
+      <div class="form-group"><label>Password baru</label><input class="input" id="fp_new" type="password" placeholder="Minimal 8 karakter" autocomplete="new-password"></div>
+      <div class="form-group"><label>Ulangi password baru</label><input class="input" id="fp_conf" type="password" placeholder="Ulangi password baru" autocomplete="new-password"></div>
+      <label class="small"><input type="checkbox" onchange="forceTogglePw(this)"> Tampilkan password</label>
+      <div id="fp_msg" class="mt"></div>
+      <div class="mt"><button class="btn" id="fp_btn" onclick="submitForceChangePassword()">Simpan Password Baru</button></div>
+    </div>
+  `;
+}
+function forceTogglePw(cb){
+  ['#fp_old','#fp_new','#fp_conf'].forEach(s=>{ const el = qs(s); if(el) el.type = cb.checked ? 'text' : 'password'; });
+}
+async function submitForceChangePassword(){
+  const oldP = qs('#fp_old').value, newP = qs('#fp_new').value, confP = qs('#fp_conf').value;
+  const msg = qs('#fp_msg');
+  if(!newP || newP.length < 8){ msg.innerHTML = `<div class="alert danger">Password baru minimal 8 karakter.</div>`; return; }
+  if(newP !== confP){ msg.innerHTML = `<div class="alert danger">Konfirmasi password tidak cocok.</div>`; return; }
+  if(newP === 'admin'){ msg.innerHTML = `<div class="alert danger">Password baru tidak boleh "admin".</div>`; return; }
+  const btn = qs('#fp_btn'); btn.disabled = true; btn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px"></span> Menyimpan…';
+  try{
+    const res = await runServer('changePassword', [getToken(), oldP, newP, confP]);
+    if(!res.success){ msg.innerHTML = `<div class="alert danger">${escapeHtml(res.message)}</div>`; btn.disabled = false; btn.textContent = 'Simpan Password Baru'; return; }
+    msg.innerHTML = `<div class="alert success">Password berhasil diubah. Memuat dashboard…</div>`;
+    const ck = await runServer('checkSession', [getToken()]);
+    if(ck && ck.success) ADMIN = ck.admin || ADMIN;
+    if(ADMIN) delete ADMIN.must_change_password;
+    qsa('.nav button').forEach(b => b.classList.remove('hidden'));
+    applyRoleVisibility();
+    setTimeout(()=>{ loadDashboard(); startAdminLiveWatch(); }, 600);
+  }catch(err){
+    msg.innerHTML = `<div class="alert danger">Gagal mengubah password: ${escapeHtml(err.message || String(err))}</div>`;
+    btn.disabled = false; btn.textContent = 'Simpan Password Baru';
+  }
+}
+
 async function initAdmin(){
   try{
     if(!getToken()){
@@ -1576,6 +1622,7 @@ async function initAdmin(){
     ADMIN = session.admin;
     qs('#adminInfo').textContent = `${ADMIN.nama_admin} • ${ADMIN.role}`;
     applyRoleVisibility();
+    if(ADMIN && ADMIN.must_change_password){ renderForceChangePassword(); return; }
     prefetchPublicFormData();
     runServer('ping').then(p=>{ if(p && p.success) LIVE_LAST = p.resp + '|' + p.master; }).catch(()=>{});
     await loadDashboard();
